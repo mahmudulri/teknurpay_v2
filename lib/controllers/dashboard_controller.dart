@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:teknurpay/services/dashboard_service.dart';
 
 import '../global_controller/balance_controller.dart';
+import '../global_controller/languages_controller.dart';
 import '../models/dashboard_data_model.dart';
 
 class DashboardController extends GetxController {
@@ -16,6 +17,21 @@ class DashboardController extends GetxController {
   final deactivateMessage = ''.obs;
 
   var alldashboardData = DashboardDataModel().obs;
+
+  Worker? _langWorker;
+
+  @override
+  void onInit() {
+    super.onInit();
+    // Reload with the new Accept-Language when the user switches language.
+    _langWorker = reloadOnLanguageChange(fetchDashboardData);
+  }
+
+  @override
+  void onClose() {
+    _langWorker?.dispose();
+    super.onClose();
+  }
 
   UserBalanceController userBalanceController = Get.put(
     UserBalanceController(),

@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:teknurpay/models/orders_list_model.dart';
@@ -15,7 +14,9 @@ class OrderListApi {
     final url = Uri.parse(
       "${ApiEndPoints.baseUrl}orders?page=${pageNo}&${box.read("orderstatus").toString()}&search_target=${box.read("search_target")}&${box.read("date")}",
     );
-    final response = await http.get(url, headers: ApiHeaders.authenticated());
+    final response = await http
+        .get(url, headers: ApiHeaders.authenticated())
+        .timeout(const Duration(seconds: 20));
 
     if (response.statusCode == 200) {
       // print(response.body.toString());

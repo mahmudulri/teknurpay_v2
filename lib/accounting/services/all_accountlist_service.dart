@@ -1,3 +1,4 @@
+import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 
 import 'package:get_storage/get_storage.dart';
@@ -52,6 +53,7 @@ class AllAccountlistApi {
       url,
       headers: {
         'Authorization': 'Bearer ${box.read("userToken")}',
+        'Accept-Language': ApiHeaders.languageIso,
         'Accept': 'application/json',
       },
     );

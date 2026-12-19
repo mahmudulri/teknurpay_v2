@@ -1,3 +1,4 @@
+import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -51,6 +52,7 @@ class AddSellingPriceController extends GetxController {
         body: body,
         headers: {
           'Authorization': 'Bearer ${box.read("userToken")}',
+          'Accept-Language': ApiHeaders.languageIso,
         },
       );
 

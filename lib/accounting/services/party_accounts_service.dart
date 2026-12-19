@@ -1,3 +1,4 @@
+import 'package:teknurpay/helpers/api_headers.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:teknurpay/accounting/models/party_accounts_model.dart';
@@ -14,7 +15,7 @@ class PartyAccountsApi {
 
     var response = await http.get(
       url,
-      headers: {'Authorization': 'Bearer ${box.read("userToken")}'},
+      headers: {'Authorization': 'Bearer ${box.read("userToken")}', 'Accept-Language': ApiHeaders.languageIso},
     );
 
     if (response.statusCode == 200) {

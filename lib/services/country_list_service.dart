@@ -10,6 +10,25 @@ import '../utils/api_endpoints.dart';
 
 class CountryListApi {
   final box = GetStorage();
+
+  /// Countries that have bundles under [serviceCategoryId]. Uses the
+  /// authenticated reseller endpoint; the public `countries` list (used at
+  /// sign-up) is unchanged and always returns every country.
+  Future<CountryListModel> fetchCountriesForCategory(
+    String serviceCategoryId,
+  ) async {
+    final url = Uri.parse(
+      "${ApiEndPoints.baseUrl}countries",
+    ).replace(queryParameters: {'service_category_id': serviceCategoryId});
+    final response = await http
+        .get(url, headers: ApiHeaders.authenticated())
+        .timeout(const Duration(seconds: 20));
+    if (response.statusCode == 200) {
+      return CountryListModel.fromJson(json.decode(response.body));
+    }
+    throw Exception('Failed to fetch countries: ${response.statusCode}');
+  }
+
   Future<CountryListModel> fetchCountryList() async {
     final url = Uri.parse(ApiEndPoints.publicUrl + "countries");
     // print(url);

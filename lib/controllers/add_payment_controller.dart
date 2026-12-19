@@ -1,3 +1,4 @@
+import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
@@ -67,6 +68,7 @@ class AddPaymentController extends GetxController {
       var headers = {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer ${box.read("userToken")}',
+        'Accept-Language': ApiHeaders.languageIso,
       };
 
       Map<String, String> body = {

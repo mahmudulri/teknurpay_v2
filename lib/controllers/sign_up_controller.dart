@@ -1,3 +1,4 @@
+import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -144,7 +145,7 @@ class SignUpController extends GetxController {
     try {
       isLoading.value = true;
 
-      final headers = {'Authorization': 'Bearer ${box.read("userToken")}'};
+      final headers = {'Authorization': 'Bearer ${box.read("userToken")}', 'Accept-Language': ApiHeaders.languageIso};
 
       final Map<String, String> fields = {
         'reseller_name': resellerNameController.text.trim(),

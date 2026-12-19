@@ -1,3 +1,4 @@
+import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -70,6 +71,7 @@ class CreateCounterPartyController extends GetxController {
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer ${box.read("userToken")}",
+          'Accept-Language': ApiHeaders.languageIso,
         },
       );
 

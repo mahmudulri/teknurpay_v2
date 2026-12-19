@@ -1,3 +1,4 @@
+import '../widgets/recharge_dialog_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -87,6 +88,10 @@ class _SocialBundlesState extends State<SocialBundles> {
   }
 
   void _showBundleDialog(int index) {
+    if (confirmPinController.hasUnresolvedOrder) {
+      confirmPinController.showPendingOrder(context);
+      return;
+    }
     final data = bundleController.finalList[index];
     // ID / NUMBER selector is available only for IMO bundles.
     final String companyCode =
@@ -100,8 +105,10 @@ class _SocialBundlesState extends State<SocialBundles> {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         contentPadding: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         content: SocialdialogBox(
           isImo: isImo,
           companyname: data.service!.company!.companyName.toString(),
@@ -1069,182 +1076,82 @@ class _SocialdialogBoxState extends State<SocialdialogBox> {
                       SizedBox(height: 5),
 
                       // Action Buttons
-                      Row(
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: GestureDetector(
-                              onTap: () {
-                                final selectedType = confirmPinController
-                                    .rechargebleAccountType
-                                    .value;
+                      RechargeDialogActions(
+                        confirmLabel: languagesController.tr('CONFIRM'),
+                        cancelLabel: languagesController.tr('CANCEL'),
+                        enabled: !confirmPinController.isLoading.value,
+                        onConfirm: () {
+                          final selectedType =
+                              confirmPinController.rechargebleAccountType.value;
 
-                                if (widget.isImo &&
-                                    selectedType != 'ID' &&
-                                    selectedType != 'NUMBER') {
-                                  Fluttertoast.showToast(
-                                    msg: 'Please select ID or NUMBER',
-                                    toastLength: Toast.LENGTH_SHORT,
-                                    gravity: ToastGravity.TOP,
-                                    timeInSecForIosWeb: 1,
-                                    backgroundColor: Colors.black,
-                                    textColor: Colors.white,
-                                    fontSize: 16.0,
-                                  );
-                                  return;
-                                }
+                          if (widget.isImo &&
+                              selectedType != 'ID' &&
+                              selectedType != 'NUMBER') {
+                            Fluttertoast.showToast(
+                              msg: 'Please select ID or NUMBER',
+                              toastLength: Toast.LENGTH_SHORT,
+                              gravity: ToastGravity.TOP,
+                              timeInSecForIosWeb: 1,
+                              backgroundColor: Colors.black,
+                              textColor: Colors.white,
+                              fontSize: 16.0,
+                            );
+                            return;
+                          }
 
-                                final enteredNumber = confirmPinController
-                                    .numberController
-                                    .text
-                                    .trim();
-                                // A lone '+' is not a valid NUMBER.
-                                if (enteredNumber.isEmpty ||
-                                    (widget.isImo &&
-                                        selectedType == 'NUMBER' &&
-                                        enteredNumber
-                                            .replaceAll(RegExp(r'[^0-9]'), '')
-                                            .isEmpty)) {
-                                  Fluttertoast.showToast(
-                                    msg: widget.isImo
-                                        ? (selectedType == 'ID'
-                                              ? languagesController.tr(
-                                                  "ENTER_ID",
-                                                )
-                                              : languagesController.tr(
-                                                  "ENTER_NUMBER",
-                                                ))
-                                        : languagesController.tr('ENTER_ID'),
-                                    toastLength: Toast.LENGTH_SHORT,
-                                    gravity: ToastGravity.TOP,
-                                    timeInSecForIosWeb: 1,
-                                    backgroundColor: Colors.black,
-                                    textColor: Colors.white,
-                                    fontSize: 16.0,
-                                  );
-                                  return;
-                                }
+                          final enteredNumber = confirmPinController
+                              .numberController
+                              .text
+                              .trim();
+                          // A lone '+' is not a valid NUMBER.
+                          if (enteredNumber.isEmpty ||
+                              (widget.isImo &&
+                                  selectedType == 'NUMBER' &&
+                                  enteredNumber
+                                      .replaceAll(RegExp(r'[^0-9]'), '')
+                                      .isEmpty)) {
+                            Fluttertoast.showToast(
+                              msg: widget.isImo
+                                  ? (selectedType == 'ID'
+                                        ? languagesController.tr("ENTER_ID")
+                                        : languagesController.tr(
+                                            "ENTER_NUMBER",
+                                          ))
+                                  : languagesController.tr('ENTER_ID'),
+                              toastLength: Toast.LENGTH_SHORT,
+                              gravity: ToastGravity.TOP,
+                              timeInSecForIosWeb: 1,
+                              backgroundColor: Colors.black,
+                              textColor: Colors.white,
+                              fontSize: 16.0,
+                            );
+                            return;
+                          }
 
-                                if (confirmPinController
-                                    .pinController
-                                    .text
-                                    .isEmpty) {
-                                  Fluttertoast.showToast(
-                                    msg: languagesController.tr(
-                                      "ENTER_YOUR_PIN",
-                                    ),
-                                    toastLength: Toast.LENGTH_SHORT,
-                                    gravity: ToastGravity.TOP,
-                                    timeInSecForIosWeb: 1,
-                                    backgroundColor: Colors.black,
-                                    textColor: Colors.white,
-                                    fontSize: 16.0,
-                                  );
-                                  return;
-                                }
+                          if (confirmPinController.pinController.text.length !=
+                              4) {
+                            Fluttertoast.showToast(
+                              msg: languagesController.tr("ENTER_YOUR_PIN"),
+                              toastLength: Toast.LENGTH_SHORT,
+                              gravity: ToastGravity.TOP,
+                              timeInSecForIosWeb: 1,
+                              backgroundColor: Colors.black,
+                              textColor: Colors.white,
+                              fontSize: 16.0,
+                            );
+                            return;
+                          }
 
-                                // Only IMO sends the selected account type.
-                                // ID     => rechargeble_account_type: ID
-                                // NUMBER => rechargeble_account_type: NUMBER
-                                // Other companies omit the account-type key.
-                                confirmPinController
-                                    .rechargebleAccountType
-                                    .value = widget.isImo
-                                    ? selectedType
-                                    : '';
+                          // Only IMO sends the selected account type.
+                          // ID     => rechargeble_account_type: ID
+                          // NUMBER => rechargeble_account_type: NUMBER
+                          // Other companies omit the account-type key.
+                          confirmPinController.rechargebleAccountType.value =
+                              widget.isImo ? selectedType : '';
 
-                                confirmPinController.placeOrder(context);
-                              },
-                              child: Container(
-                                height: 50,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Colors.green.shade400,
-                                      Colors.green.shade600,
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(16),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.green.withOpacity(0.3),
-                                      blurRadius: 12,
-                                      offset: Offset(0, 6),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.check_circle_outline,
-                                      color: Colors.white,
-                                      size: 20,
-                                    ),
-                                    SizedBox(width: 8),
-                                    Flexible(
-                                      child: Text(
-                                        languagesController.tr('CONFIRMATION'),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 12),
-                          Expanded(
-                            flex: 2,
-                            child: GestureDetector(
-                              onTap: () {
-                                Navigator.pop(context);
-                              },
-                              child: Container(
-                                height: 50,
-                                decoration: BoxDecoration(
-                                  color: Colors.grey.shade100,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    width: 1.5,
-                                    color: Colors.grey.shade300,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.close,
-                                      color: Colors.grey.shade700,
-                                      size: 20,
-                                    ),
-                                    SizedBox(width: 6),
-                                    Flexible(
-                                      child: Text(
-                                        languagesController.tr('CANCEL'),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          color: Colors.grey.shade700,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                          confirmPinController.placeOrder(context);
+                        },
+                        onCancel: () => Navigator.pop(context),
                       ),
                     ],
                   ),

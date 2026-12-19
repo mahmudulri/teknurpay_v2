@@ -1,3 +1,4 @@
+import '../widgets/recharge_dialog_controls.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +15,8 @@ import 'package:teknurpay/helpers/price.dart';
 import 'package:teknurpay/utils/colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:teknurpay/widgets/number_textfield.dart';
+import '../controllers/categories_controller.dart';
+import '../controllers/country_list_controller.dart';
 import '../controllers/service_controller.dart';
 import '../global_controller/page_controller.dart';
 import '../widgets/custom_text.dart';
@@ -487,6 +490,10 @@ class _RechargeScreenState extends State<RechargeScreen> {
                   );
                   // Stop further execution if permission is "no"
                 } else {
+                  if (confirmPinController.hasUnresolvedOrder) {
+                    confirmPinController.showPendingOrder(context);
+                    return;
+                  }
                   box.write("bundleID", data.id.toString());
 
                   showDialog(
@@ -516,7 +523,10 @@ class _RechargeScreenState extends State<RechargeScreen> {
                                   ),
                                 ],
                               ),
-                              height: 480,
+                              constraints: BoxConstraints(
+                                maxHeight:
+                                    MediaQuery.sizeOf(context).height * 0.82,
+                              ),
                               width: screenWidth,
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(28),
@@ -525,7 +535,8 @@ class _RechargeScreenState extends State<RechargeScreen> {
                                       confirmPinController.isLoading.value ==
                                           false
                                       ? ListView(
-                                          padding: EdgeInsets.all(24),
+                                          shrinkWrap: true,
+                                          padding: EdgeInsets.all(20),
                                           children: [
                                             // Header Section with Company Logo & Info
                                             Container(
@@ -1043,178 +1054,59 @@ class _RechargeScreenState extends State<RechargeScreen> {
                                               ),
                                             ),
 
-                                            SizedBox(height: 20),
+                                            SizedBox(height: 4),
 
                                             // Action Buttons
-                                            Row(
-                                              children: [
-                                                Expanded(
-                                                  flex: 3,
-                                                  child: GestureDetector(
-                                                    onTap: () async {
-                                                      if (!confirmPinController
-                                                          .isLoading
-                                                          .value) {
-                                                        if (confirmPinController
-                                                                .pinController
-                                                                .text
-                                                                .isEmpty ||
-                                                            confirmPinController
-                                                                    .pinController
-                                                                    .text
-                                                                    .length !=
-                                                                4) {
-                                                          Fluttertoast.showToast(
-                                                            msg: languagesController
-                                                                .tr(
-                                                                  "ENTER_YOUR_PIN",
-                                                                ),
-                                                            toastLength: Toast
-                                                                .LENGTH_SHORT,
-                                                            gravity:
-                                                                ToastGravity
-                                                                    .BOTTOM,
-                                                            timeInSecForIosWeb:
-                                                                1,
-                                                            backgroundColor:
-                                                                Colors.black,
-                                                            textColor:
-                                                                Colors.white,
-                                                            fontSize: 16.0,
-                                                          );
-                                                        } else {
-                                                          await confirmPinController
-                                                              .placeOrder(
-                                                                context,
-                                                              );
-                                                          if (confirmPinController
-                                                                  .loadsuccess
-                                                                  .value ==
-                                                              true) {
-                                                            print(
-                                                              "recharge Done...........",
-                                                            );
-                                                          }
-                                                        }
-                                                      }
-                                                    },
-                                                    child: Container(
-                                                      height: 52,
-                                                      decoration: BoxDecoration(
-                                                        gradient:
-                                                            LinearGradient(
-                                                              colors: [
-                                                                Colors
-                                                                    .green
-                                                                    .shade400,
-                                                                Colors
-                                                                    .green
-                                                                    .shade600,
-                                                              ],
-                                                            ),
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              16,
-                                                            ),
-                                                        boxShadow: [
-                                                          BoxShadow(
-                                                            color: Colors.green
-                                                                .withOpacity(
-                                                                  0.3,
-                                                                ),
-                                                            blurRadius: 12,
-                                                            offset: Offset(
-                                                              0,
-                                                              6,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      child: Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .center,
-                                                        children: [
-                                                          Icon(
-                                                            Icons
-                                                                .check_circle_rounded,
-                                                            color: Colors.white,
-                                                            size: 20,
-                                                          ),
-                                                          SizedBox(width: 8),
-                                                          Text(
-                                                            languagesController
-                                                                .tr(
-                                                                  "CONFIRMATION",
-                                                                ),
-                                                            style: TextStyle(
-                                                              color:
-                                                                  Colors.white,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .bold,
-                                                              fontSize: 15,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                SizedBox(width: 12),
-                                                Expanded(
-                                                  flex: 2,
-                                                  child: GestureDetector(
-                                                    onTap: () {
-                                                      Navigator.pop(context);
-                                                    },
-                                                    child: Container(
-                                                      height: 52,
-                                                      decoration: BoxDecoration(
-                                                        color: Colors.white,
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              16,
-                                                            ),
-                                                        border: Border.all(
-                                                          width: 2,
-                                                          color: Colors
-                                                              .grey
-                                                              .shade300,
-                                                        ),
-                                                      ),
-                                                      child: Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .center,
-                                                        children: [
-                                                          Icon(
-                                                            Icons.close_rounded,
-                                                            color: Colors
-                                                                .grey
-                                                                .shade700,
-                                                            size: 20,
-                                                          ),
-                                                          SizedBox(width: 6),
-                                                          Text(
-                                                            languagesController
-                                                                .tr("CANCEL"),
-                                                            style: TextStyle(
-                                                              color: Colors
-                                                                  .grey
-                                                                  .shade700,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .bold,
-                                                              fontSize: 15,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
+                                            RechargeDialogActions(
+                                              confirmLabel: languagesController
+                                                  .tr('CONFIRM'),
+                                              cancelLabel: languagesController
+                                                  .tr('CANCEL'),
+                                              enabled: !confirmPinController
+                                                  .isLoading
+                                                  .value,
+                                              onConfirm: () async {
+                                                if (!confirmPinController
+                                                    .isLoading
+                                                    .value) {
+                                                  if (confirmPinController
+                                                          .pinController
+                                                          .text
+                                                          .isEmpty ||
+                                                      confirmPinController
+                                                              .pinController
+                                                              .text
+                                                              .length !=
+                                                          4) {
+                                                    Fluttertoast.showToast(
+                                                      msg: languagesController
+                                                          .tr("ENTER_YOUR_PIN"),
+                                                      toastLength:
+                                                          Toast.LENGTH_SHORT,
+                                                      gravity:
+                                                          ToastGravity.BOTTOM,
+                                                      timeInSecForIosWeb: 1,
+                                                      backgroundColor:
+                                                          Colors.black,
+                                                      textColor: Colors.white,
+                                                      fontSize: 16.0,
+                                                    );
+                                                  } else {
+                                                    await confirmPinController
+                                                        .placeOrder(context);
+                                                    if (confirmPinController
+                                                            .loadsuccess
+                                                            .value ==
+                                                        true) {
+                                                      print(
+                                                        "recharge Done...........",
+                                                      );
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              onCancel: () =>
+                                                  Navigator.pop(context),
                                             ),
                                           ],
                                         )
@@ -1395,6 +1287,49 @@ class _RechargeScreenState extends State<RechargeScreen> {
     );
   }
 
+  /// "<country> <category>" from the live API lists, so the title follows the
+  /// selected language (they reload on language change). Falls back to the
+  /// names stored when the user tapped the category / country.
+  String _liveTitle() {
+    final String categoryId = box.read("service_category_id")?.toString() ?? "";
+    final String countryId = box.read("country_id")?.toString() ?? "";
+    String categoryName = box.read("catName")?.toString() ?? "";
+    String countryName = box.read("countryName")?.toString() ?? "";
+
+    if (Get.isRegistered<CategorisListController>()) {
+      final categories =
+          Get.find<CategorisListController>()
+              .allcategorieslist
+              .value
+              .data
+              ?.servicecategories ??
+          [];
+      for (final category in categories) {
+        final name = category.categoryName?.trim() ?? "";
+        if (category.id.toString() == categoryId && name.isNotEmpty) {
+          categoryName = name;
+          break;
+        }
+      }
+    }
+
+    if (Get.isRegistered<CountryListController>()) {
+      final countries = Get.find<CountryListController>();
+      for (final country in [
+        ...countries.categoryCountries,
+        ...countries.finalCountryList,
+      ]) {
+        final name = country.countryName?.trim() ?? "";
+        if (country.id.toString() == countryId && name.isNotEmpty) {
+          countryName = name;
+          break;
+        }
+      }
+    }
+
+    return " $countryName $categoryName";
+  }
+
   @override
   Widget build(BuildContext context) {
     final Mypagecontroller mypagecontroller = Get.find();
@@ -1433,13 +1368,9 @@ class _RechargeScreenState extends State<RechargeScreen> {
                         ),
                       ),
                       Spacer(),
-                      GestureDetector(
-                        onTap: () {
-                          print(box.read("language_iso"));
-                        },
-                        child: KText(
-                          text:
-                              " ${box.read("countryName")} ${box.read("catName")}",
+                      Obx(
+                        () => KText(
+                          text: _liveTitle(),
                           fontWeight: FontWeight.bold,
                           fontSize: screenWidth * 0.040,
                           color: Colors.black,

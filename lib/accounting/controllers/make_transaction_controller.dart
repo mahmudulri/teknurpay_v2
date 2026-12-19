@@ -1,3 +1,4 @@
+import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -78,6 +79,7 @@ class MakeTransactionController extends GetxController {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
           'Authorization': 'Bearer $token',
+          'Accept-Language': ApiHeaders.languageIso,
         },
         body: jsonEncode(requestBody),
       );

@@ -1,0 +1,18 @@
+{
+    "ORDER_SUBMITTED_SUCCESSFULLY": "Sipariş başarıyla gönderildi.",
+    "CHECK_ORDER_STATUS_IN_ORDERS": "Siparişin güncel durumunu Siparişler bölümünden kontrol edebilirsiniz.",
+    "ORDER_SUBMISSION_FAILED": "Sipariş gönderilemedi",
+    "AFGHAN_MIN_AMOUNT": "Özel yükleme tutarı en az 30 AFN olmalıdır.",
+    "AFGHAN_PROCESSING": "Siparişiniz işleniyor",
+    "AFGHAN_CHECKING": "Sipariş onayı kontrol ediliyor",
+    "AFGHAN_PLEASE_WAIT": "Lütfen bekleyin. Yeni bir sipariş göndermeyin.",
+    "AFGHAN_PENDING_TITLE": "İstek gönderildi; onay bekleniyor",
+    "AFGHAN_PENDING_MESSAGE": "İsteğiniz gönderildi. Siparişin kaydedilip kaydedilmediğini kontrol ediyoruz. Lütfen tekrar göndermeyin. Aşağıdaki siparişleri kontrol edin veya onay bekleniyorsa destekle iletişime geçin.",
+    "AFGHAN_HISTORY_FAILED": "Siparişler yenilenemedi. Sipariş gönderiminizin sonucu değişmedi. Lütfen listeyi tekrar yenileyin.",
+    "AFGHAN_CHECK_STATUS": "Tekrar kontrol et",
+    "AFGHAN_REFRESH_ORDERS": "Siparişleri yenile",
+    "AFGHAN_VERIFIED": "Destek ile doğruladım",
+    "AFGHAN_RESOLVE_WARNING": "Yalnızca destek bu yüklemenin sonucunu doğruladıktan sonra devam edin. Bu işlem gönderim kilidini kaldırır; önceki siparişi iptal etmez veya ücret iadesi yapmaz. Tekrar göndermek yinelenen sipariş oluşturabilir.",
+    "AFGHAN_PENDING_NOTICE": "İstek gönderildi. Onay bekleniyor. Lütfen başka bir sipariş göndermeyin.",
+    "CONFIRM": "Onayla"
+}

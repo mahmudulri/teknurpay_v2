@@ -1,3 +1,4 @@
+import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -321,6 +322,7 @@ class FcmDeviceTokenController extends GetxController {
               'Content-Type': 'application/json',
               'Accept': 'application/json',
               'Authorization': 'Bearer $userToken',
+              'Accept-Language': ApiHeaders.languageIso,
             },
             body: jsonEncode(requestBody),
           )
@@ -441,6 +443,7 @@ class FcmDeviceTokenController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'Authorization': 'Bearer ${userToken.trim()}',
+        'Accept-Language': ApiHeaders.languageIso,
       });
 
       request.body = jsonEncode(requestBody);

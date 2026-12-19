@@ -1,3 +1,4 @@
+import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -58,7 +59,7 @@ class UpdateSellingPriceController extends GetxController {
       http.Response response = await http.put(
         url,
         body: body,
-        headers: {'Authorization': 'Bearer ${box.read("userToken")}'},
+        headers: {'Authorization': 'Bearer ${box.read("userToken")}', 'Accept-Language': ApiHeaders.languageIso},
       );
 
       final results = jsonDecode(response.body);

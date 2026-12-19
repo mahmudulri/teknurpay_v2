@@ -1,3 +1,4 @@
+import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 
 import 'package:get/get.dart';
@@ -37,6 +38,7 @@ class VerifyPinController extends GetxController {
         url,
         headers: {
           'Authorization': 'Bearer $token',
+          'Accept-Language': ApiHeaders.languageIso,
           'Accept': 'application/json',
         },
       );

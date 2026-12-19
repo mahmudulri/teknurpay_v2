@@ -1,3 +1,4 @@
+import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -22,7 +23,8 @@ class SubresellerPassController extends GetxController {
       var headers = {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'Authorization': 'Bearer ${box.read("userToken")}'
+        'Authorization': 'Bearer ${box.read("userToken")}',
+        'Accept-Language': ApiHeaders.languageIso,
       };
       var url = Uri.parse(
           "${ApiEndPoints.baseUrl}sub-resellers/set-sub-reseller-password");

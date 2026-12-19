@@ -1,3 +1,4 @@
+import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -46,6 +47,7 @@ class CreateWithdrawController extends GetxController {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'Authorization': 'Bearer ${box.read("userToken")}',
+        'Accept-Language': ApiHeaders.languageIso,
       };
 
       final url = Uri.parse(

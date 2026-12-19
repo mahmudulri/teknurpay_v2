@@ -18,6 +18,8 @@ import '../controllers/drawer_controller.dart';
 import '../helpers/capture_image_helper.dart';
 import '../helpers/share_image_helper.dart';
 import '../screens/order_details_screen.dart';
+import '../controllers/confirm_pin_controller.dart';
+import '../widgets/pending_bundle_order_notice.dart';
 
 class Orders extends StatefulWidget {
   Orders({super.key});
@@ -118,9 +120,8 @@ class _OrdersState extends State<Orders> {
     box.write("date", "");
     box.write("orderstatus", "");
     box.write("search_target", "");
-    orderlistController.finalList.clear();
-    orderlistController.initialpage = 1;
-    orderlistController.fetchOrderlistdata();
+    orderlistController.fetchOrderlistdata(reset: true);
+    Get.find<ConfirmPinController>().restorePendingOrder();
     scrollController.addListener(refresh);
   }
 
@@ -466,6 +467,9 @@ class _OrdersState extends State<Orders> {
                       color: Colors.white,
                       child: Column(
                         children: [
+                          PendingBundleOrderNotice(
+                            controller: Get.find<ConfirmPinController>(),
+                          ),
                           Obx(
                             () => orderlistController.isLoading.value == true
                                 ? Row(

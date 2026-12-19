@@ -1,13 +1,24 @@
 import 'package:get/get.dart';
 import 'package:teknurpay/models/service_category_model.dart';
 
+import '../global_controller/languages_controller.dart';
 import '../services/category_service.dart';
 
 class CategorisListController extends GetxController {
   @override
   void onInit() {
     fetchcategories();
+    // Category names come in the selected language: reload them.
+    _langWorker = reloadOnLanguageChange(fetchcategories);
     super.onInit();
+  }
+
+  Worker? _langWorker;
+
+  @override
+  void onClose() {
+    _langWorker?.dispose();
+    super.onClose();
   }
 
   var isLoading = false.obs;

@@ -50,8 +50,9 @@ Future<void> main() async {
   Get.put(CurrencyController(), permanent: true);
   Get.put(RechargeConfigController(), permanent: true);
   Get.put(AfghanRechargeController(), permanent: true);
-  Get.put(DashboardController(), permanent: true);
+  // Before controllers that reload API data on language change.
   Get.put(LanguagesController(), permanent: true);
+  Get.put(DashboardController(), permanent: true);
   Get.put(Mypagecontroller(), permanent: true);
   Get.put(FontController(), permanent: true);
 

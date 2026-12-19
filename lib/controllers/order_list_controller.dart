@@ -3,32 +3,40 @@ import 'package:teknurpay/models/orders_list_model.dart';
 import 'package:teknurpay/services/order_list_service.dart';
 
 class OrderlistController extends GetxController {
-  String filterDate = "order_status=0";
-  String orderstatus = "";
+  OrderlistController({Future<OrderListModel> Function(int)? fetchPage})
+    : _fetchPage = fetchPage ?? OrderListApi().fetchorderList;
+  final Future<OrderListModel> Function(int) _fetchPage;
+  String filterDate = 'order_status=0';
+  String orderstatus = '';
   int initialpage = 1;
+  final RxList finalList = <Order>[].obs;
+  final isLoading = false.obs;
+  final allorderlist = OrderListModel().obs;
+  int _request = 0;
 
-  RxList finalList = <Order>[].obs;
-
-  var isLoading = false.obs;
-
-  var allorderlist = OrderListModel().obs;
-
-  void fetchOrderlistdata() async {
+  Future<bool> fetchOrderlistdata({bool reset = false}) async {
+    final request = ++_request;
+    final page = reset ? 1 : initialpage;
+    isLoading.value = true;
     try {
-      isLoading(true);
-      await OrderListApi().fetchorderList(initialpage).then((value) {
-        allorderlist.value = value;
-
-        if (allorderlist.value.data != null) {
-          finalList.addAll(allorderlist.value.data!.orders);
-        }
-
-        isLoading(false);
-      });
-
-      isLoading(false);
-    } catch (e) {
-      print(e.toString());
+      final result = await _fetchPage(page);
+      if (request != _request || result.success == false || result.data == null)
+        return false;
+      allorderlist.value = result;
+      initialpage = page;
+      if (page == 1) {
+        finalList.assignAll(result.data!.orders);
+      } else {
+        final ids = finalList.map((order) => order.id).toSet();
+        finalList.addAll(
+          result.data!.orders.where((order) => !ids.contains(order.id)),
+        );
+      }
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      if (request == _request) isLoading.value = false;
     }
   }
 }

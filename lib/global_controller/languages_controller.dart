@@ -10,6 +10,10 @@ class LanguagesController extends GetxController {
 
   RxString selectedlan = "En".obs;
 
+  /// ISO code sent as `Accept-Language`. Changes only when the user picks
+  /// another language; see [reloadOnLanguageChange].
+  final RxString languageIso = "en".obs;
+
   RxMap<String, String> currentlanguage = <String, String>{}.obs;
 
   final List<Map<String, String>> alllanguagedata = [
@@ -65,6 +69,7 @@ class LanguagesController extends GetxController {
     final savedLanguage = getSavedLanguage();
 
     selectedlan.value = savedLanguage["name"] ?? "En";
+    languageIso.value = savedLanguage["isoCode"] ?? "en";
 
     debugPrint("🌐 Initial saved language: ${selectedlan.value}");
   }
@@ -147,6 +152,8 @@ class LanguagesController extends GetxController {
 
     // Update current selected language.
     selectedlan.value = name;
+    // Storage already holds the new ISO, so reloads triggered here send it.
+    languageIso.value = iso;
 
     // Load translation JSON.
     await loadLanguageByLocale(iso, region);
@@ -170,4 +177,15 @@ class LanguagesController extends GetxController {
   String tr(String key) {
     return currentlanguage[key] ?? key;
   }
+}
+
+/// Calls [reload] (signed-in users only) whenever the app language changes,
+/// so API text that depends on `Accept-Language` is fetched again in the new
+/// language. Dispose the returned worker in the owner's onClose / dispose.
+Worker? reloadOnLanguageChange(void Function() reload) {
+  if (!Get.isRegistered<LanguagesController>()) return null;
+  return ever<String>(Get.find<LanguagesController>().languageIso, (_) {
+    final token = GetStorage().read("userToken")?.toString() ?? "";
+    if (token.isNotEmpty) reload();
+  });
 }

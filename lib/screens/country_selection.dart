@@ -47,9 +47,16 @@ class _InternetPackState extends State<InternetPack> {
 
   final Mypagecontroller mypagecontroller = Get.find();
 
+  void _loadCountries() {
+    countrylistController.fetchCountriesForCategory(
+      box.read("service_category_id")?.toString() ?? "",
+    );
+  }
+
   @override
   void initState() {
     super.initState();
+    _loadCountries();
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: Colors.white, // Status bar background color
@@ -141,7 +148,7 @@ class _InternetPackState extends State<InternetPack> {
                 child: Padding(
                   padding: EdgeInsets.all(12.0),
                   child: Obx(
-                    () => countrylistController.isLoading.value == false
+                    () => countrylistController.isCategoryLoading.value == false
                         ? Column(
                             children: [
                               Row(
@@ -165,131 +172,157 @@ class _InternetPackState extends State<InternetPack> {
                                 ],
                               ),
                               const SizedBox(height: 10),
-                              GridView.builder(
-                                padding: EdgeInsets.zero,
-                                shrinkWrap: true,
-                                physics: const BouncingScrollPhysics(),
-                                gridDelegate:
-                                    const SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: 2,
-                                      crossAxisSpacing: 8,
-                                      mainAxisSpacing: 8,
-                                      childAspectRatio: 1.5,
+                              if (countrylistController
+                                  .categoryLoadFailed
+                                  .value)
+                                TextButton.icon(
+                                  onPressed: _loadCountries,
+                                  icon: const Icon(Icons.refresh_rounded),
+                                  label: Text(
+                                    languagesController.tr("TRY_AGAIN"),
+                                  ),
+                                )
+                              else if (countrylistController
+                                  .categoryCountries
+                                  .isEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 20,
+                                  ),
+                                  child: Text(
+                                    languagesController.tr("NO_DATA_FOUND"),
+                                    style: TextStyle(
+                                      color: Colors.grey.shade600,
                                     ),
-                                itemCount: countrylistController
-                                    .finalCountryList
-                                    .length,
-                                itemBuilder: (context, index) {
-                                  final Country data = countrylistController
-                                      .finalCountryList[index];
+                                  ),
+                                )
+                              else
+                                GridView.builder(
+                                  padding: EdgeInsets.zero,
+                                  shrinkWrap: true,
+                                  physics: const BouncingScrollPhysics(),
+                                  gridDelegate:
+                                      const SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 2,
+                                        crossAxisSpacing: 8,
+                                        mainAxisSpacing: 8,
+                                        childAspectRatio: 1.5,
+                                      ),
+                                  itemCount: countrylistController
+                                      .categoryCountries
+                                      .length,
+                                  itemBuilder: (context, index) {
+                                    final Country data = countrylistController
+                                        .categoryCountries[index];
 
-                                  return GestureDetector(
-                                    onTap: () {
-                                      final Country selectedCountry =
-                                          countrylistController
-                                              .finalCountryList[index];
+                                    return GestureDetector(
+                                      onTap: () {
+                                        final Country selectedCountry = data;
 
-                                      final bool enableOperatorLookup =
-                                          selectedCountry.enableOperatorLookup;
+                                        final bool enableOperatorLookup =
+                                            selectedCountry
+                                                .enableOperatorLookup;
 
-                                      box.write(
-                                        "country_id",
-                                        selectedCountry.id,
-                                      );
+                                        box.write(
+                                          "country_id",
+                                          selectedCountry.id,
+                                        );
 
-                                      box.write(
-                                        "countryName",
-                                        selectedCountry.countryName ?? "",
-                                      );
+                                        box.write(
+                                          "countryName",
+                                          selectedCountry.countryName ?? "",
+                                        );
 
-                                      box.write(
-                                        "maxlength",
-                                        selectedCountry.phoneNumberLength ?? "",
-                                      );
+                                        box.write(
+                                          "maxlength",
+                                          selectedCountry.phoneNumberLength ??
+                                              "",
+                                        );
 
-                                      // গুরুত্বপূর্ণ: lookup value storage-এও save করছি
-                                      box.write(
-                                        "enable_operator_lookup",
-                                        enableOperatorLookup,
-                                      );
+                                        // গুরুত্বপূর্ণ: lookup value storage-এও save করছি
+                                        box.write(
+                                          "enable_operator_lookup",
+                                          enableOperatorLookup,
+                                        );
 
-                                      box.write("validity_type", "");
-                                      box.write("company_id", "");
-                                      box.write("search_tag", "");
+                                        box.write("validity_type", "");
+                                        box.write("company_id", "");
+                                        box.write("search_tag", "");
 
-                                      serviceController.reserveDigit.clear();
-                                      bundleController.resetBundles();
+                                        serviceController.reserveDigit.clear();
+                                        bundleController.resetBundles();
 
-                                      print(
-                                        "Selected country: ${selectedCountry.countryName}",
-                                      );
-                                      print(
-                                        "Selected lookup value: $enableOperatorLookup",
-                                      );
-                                      print(
-                                        "Stored lookup value: ${box.read("enable_operator_lookup")}",
-                                      );
+                                        print(
+                                          "Selected country: ${selectedCountry.countryName}",
+                                        );
+                                        print(
+                                          "Selected lookup value: $enableOperatorLookup",
+                                        );
+                                        print(
+                                          "Stored lookup value: ${box.read("enable_operator_lookup")}",
+                                        );
 
-                                      mypagecontroller.changePage(
-                                        RechargeScreen(
-                                          enableOperatorLookup:
-                                              enableOperatorLookup,
-                                        ),
-                                        isMainPage: false,
-                                      );
-                                    },
-                                    child: InnerShadow(
-                                      shadows: [
-                                        Shadow(
-                                          color: AppColors.primaryColor
-                                              .withOpacity(0.3),
-                                          blurRadius: 5,
-                                          offset: const Offset(3, 0),
-                                        ),
-                                        Shadow(
-                                          color: AppColors.primaryColor
-                                              .withOpacity(0.3),
-                                          blurRadius: 5,
-                                          offset: const Offset(0, -3),
-                                        ),
-                                      ],
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: AppColors.secondaryColor,
-                                          borderRadius: BorderRadius.circular(
-                                            12,
+                                        mypagecontroller.changePage(
+                                          RechargeScreen(
+                                            enableOperatorLookup:
+                                                enableOperatorLookup,
                                           ),
-                                        ),
-                                        child: Center(
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              CircleAvatar(
-                                                radius: 30,
-                                                backgroundColor: Colors.grey,
-                                                backgroundImage: NetworkImage(
-                                                  data.countryFlagImageUrl ??
-                                                      "",
+                                          isMainPage: false,
+                                        );
+                                      },
+                                      child: InnerShadow(
+                                        shadows: [
+                                          Shadow(
+                                            color: AppColors.primaryColor
+                                                .withOpacity(0.3),
+                                            blurRadius: 5,
+                                            offset: const Offset(3, 0),
+                                          ),
+                                          Shadow(
+                                            color: AppColors.primaryColor
+                                                .withOpacity(0.3),
+                                            blurRadius: 5,
+                                            offset: const Offset(0, -3),
+                                          ),
+                                        ],
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: AppColors.secondaryColor,
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                          child: Center(
+                                            child: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                CircleAvatar(
+                                                  radius: 30,
+                                                  backgroundColor: Colors.grey,
+                                                  backgroundImage: NetworkImage(
+                                                    data.countryFlagImageUrl ??
+                                                        "",
+                                                  ),
                                                 ),
-                                              ),
-                                              const SizedBox(height: 10),
-                                              Text(
-                                                data.countryName ?? "",
-                                                style: TextStyle(
-                                                  color: AppColors.primaryColor,
-                                                  fontSize:
-                                                      screenHeight * 0.020,
+                                                const SizedBox(height: 10),
+                                                Text(
+                                                  data.countryName ?? "",
+                                                  style: TextStyle(
+                                                    color:
+                                                        AppColors.primaryColor,
+                                                    fontSize:
+                                                        screenHeight * 0.020,
+                                                  ),
                                                 ),
-                                              ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  );
-                                },
-                              ),
+                                    );
+                                  },
+                                ),
                             ],
                           )
                         : const Center(child: CircularProgressIndicator()),

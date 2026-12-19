@@ -1042,6 +1042,20 @@ class _HomepagesState extends State<Homepages> {
                                             serviceController.reserveDigit
                                                 .clear();
                                             bundleController.resetBundles();
+                                            box.write(
+                                              "catName",
+                                              category.categoryName.toString(),
+                                            );
+                                            await box.write("countryName", "");
+                                            box.write(
+                                              "maxlength",
+                                              category
+                                                  .services![0]
+                                                  .company!
+                                                  .country!
+                                                  .phoneNumberLength
+                                                  .toString(),
+                                            );
 
                                             mypagecontroller.changePage(
                                               RechargeScreen(

@@ -22,6 +22,10 @@ class CompanyController extends GetxController {
 
   void matchCompanyByPhoneNumber(String input) {
     final cleaned = input.replaceAll(RegExp(r'\D'), ''); // Remove any non-digit
+    if (cleaned.isEmpty) {
+      matchedCompany.value = null;
+      return;
+    }
 
     // Start from longest prefixes (e.g. 4 digits → 3 → 2)
     final companyList = allcompanies.value.data?.companies ?? [];
@@ -29,7 +33,7 @@ class CompanyController extends GetxController {
     for (final company in companyList) {
       for (final code in company.companyCodes ?? []) {
         final prefix = code.reservedDigit ?? '';
-        if (cleaned.startsWith(prefix)) {
+        if (prefix.isNotEmpty && cleaned.startsWith(prefix)) {
           matchedCompany.value = company;
           return;
         }

@@ -1,3 +1,4 @@
+import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -88,6 +89,7 @@ class CreateAccountController2 extends GetxController {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
           if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+          'Accept-Language': ApiHeaders.languageIso,
         },
         body: jsonEncode(requestBody),
       );

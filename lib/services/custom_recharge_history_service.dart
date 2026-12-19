@@ -1,14 +1,10 @@
 import 'dart:convert';
 
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:teknurpay/models/custom_history_model.dart';
 
-import '../controllers/order_list_controller.dart';
-
 import '../helpers/api_headers.dart';
-import '../models/sub_reseller_model.dart';
 import '../utils/api_endpoints.dart';
 
 class CustomRechargeHistoryApi {
@@ -19,7 +15,9 @@ class CustomRechargeHistoryApi {
     );
     // print("order Url : " + url.toString());
 
-    final response = await http.get(url, headers: ApiHeaders.authenticated());
+    final response = await http
+        .get(url, headers: ApiHeaders.authenticated())
+        .timeout(const Duration(seconds: 20));
 
     if (response.statusCode == 200) {
       // print(response.body.toString());

@@ -12,6 +12,7 @@ class NotificationApi {
 
   Map<String, String> get _headers => {
     'Authorization': 'Bearer ${box.read("userToken")}',
+    'Accept-Language': ApiHeaders.languageIso,
     'Accept': 'application/json',
     'Content-Type': 'application/json',
   };

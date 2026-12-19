@@ -1,6 +1,5 @@
 import 'package:teknurpay/controllers/currency_controller.dart';
 import 'package:teknurpay/widgets/custom_text.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,22 +9,16 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/controllers/drawer_controller.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
-import 'package:teknurpay/widgets/drawer.dart';
-import 'package:lottie/lottie.dart';
 import 'package:teknurpay/controllers/country_list_controller.dart';
 import 'package:teknurpay/controllers/custom_history_controller.dart';
 import 'package:teknurpay/controllers/custom_recharge_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/global_controller/page_controller.dart';
-import 'package:teknurpay/pages/homepages.dart';
 import 'package:teknurpay/utils/colors.dart';
-import 'package:teknurpay/widgets/button_one.dart';
-
 import '../controllers/company_controller.dart';
 import '../controllers/conversation_controller.dart';
 import '../controllers/dashboard_controller.dart';
 import '../controllers/recharge_config_controller.dart';
-import '../controllers/service_controller.dart';
 import '../global_controller/afghan_recharge_controller.dart';
 import '../global_controller/font_controller.dart';
 import '../widgets/button.dart';
@@ -71,38 +64,23 @@ class _CreditTransferState extends State<CreditTransfer> {
       Get.find<RechargeConfigController>();
 
   Future<void> refresh() async {
-    final int totalPages =
+    await customhistoryController.fetchHistory(reset: true);
+  }
+
+  void _loadMore() {
+    if (!scrollController.hasClients || customhistoryController.isLoading.value)
+      return;
+    final totalPages =
         customhistoryController
             .allorderlist
             .value
             .payload
-            ?.pagination!
-            .totalPages ??
+            ?.pagination
+            ?.totalPages ??
         0;
-    final int currentPage = customhistoryController.initialpage;
-
-    // Prevent loading more pages if we've reached the last page
-    if (currentPage >= totalPages) {
-      print(
-        "End..........................................End.....................",
-      );
-      return;
-    }
-
-    // Check if the scroll position is at the bottom
-    if (scrollController.position.pixels ==
-        scrollController.position.maxScrollExtent) {
-      customhistoryController.initialpage++;
-
-      // Prevent fetching if the next page exceeds total pages
-      if (customhistoryController.initialpage <= totalPages) {
-        print("Load More...................");
-        customhistoryController.fetchHistory();
-      } else {
-        customhistoryController.initialpage =
-            totalPages; // Reset to the last valid page
-        print("Already on the last page");
-      }
+    if (scrollController.position.extentAfter < 100 &&
+        customhistoryController.initialpage < totalPages) {
+      customhistoryController.fetchHistory(loadMore: true);
     }
   }
 
@@ -113,14 +91,15 @@ class _CreditTransferState extends State<CreditTransfer> {
     controller.reset();
     conversationController.resetConversion();
     customRechargeController.amountController.clear();
+    customRechargeController.amountError.value = '';
     customRechargeController.numberController.clear();
+    companyController.matchedCompany.value = null;
 
     currencyController.fetchCurrencyList();
 
-    customhistoryController.finalList.clear();
-    customhistoryController.initialpage = 1;
-    customhistoryController.fetchHistory();
-    scrollController.addListener(refresh);
+    customRechargeController.restorePendingOrder();
+    customhistoryController.fetchHistory(reset: true);
+    scrollController.addListener(_loadMore);
 
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
@@ -130,10 +109,21 @@ class _CreditTransferState extends State<CreditTransfer> {
       ),
     );
 
-    customRechargeController.numberController.addListener(() {
-      final text = customRechargeController.numberController.text;
-      companyController.matchCompanyByPhoneNumber(text);
-    });
+    customRechargeController.numberController.addListener(_matchCompany);
+  }
+
+  void _matchCompany() {
+    companyController.matchCompanyByPhoneNumber(
+      customRechargeController.numberController.text,
+    );
+  }
+
+  @override
+  void dispose() {
+    customRechargeController.numberController.removeListener(_matchCompany);
+    scrollController.dispose();
+    _focusNode.dispose();
+    super.dispose();
   }
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -349,7 +339,10 @@ class _CreditTransferState extends State<CreditTransfer> {
                                 Expanded(
                                   child: TextField(
                                     keyboardType: TextInputType.phone,
-                                    onChanged: controller.calculate,
+                                    onChanged: (value) {
+                                      controller.calculate(value);
+                                      customRechargeController.validateAmount();
+                                    },
                                     controller: customRechargeController
                                         .amountController,
                                     decoration: InputDecoration(
@@ -371,6 +364,22 @@ class _CreditTransferState extends State<CreditTransfer> {
                               ],
                             ),
                           ),
+                        ),
+
+                        Obx(
+                          () =>
+                              customRechargeController.amountError.value.isEmpty
+                              ? const SizedBox.shrink()
+                              : Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Text(
+                                    customRechargeController.amountError.value,
+                                    style: const TextStyle(
+                                      color: Colors.red,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
                         ),
 
                         // Obx(
@@ -562,175 +571,67 @@ class _CreditTransferState extends State<CreditTransfer> {
 
                         SizedBox(height: 10),
 
-                        DefaultButton1(
-                          height: 50,
-                          width: screenWidth,
-                          buttonName: languagesController.tr(
-                            "SEND_TO_DESTINATION",
+                        Obx(
+                          () => customRechargeController.hasPendingOrder.value
+                              ? Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        languagesController.tr(
+                                          'AFGHAN_PENDING_NOTICE',
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: Colors.blueGrey,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                      if (customRechargeController
+                                          .isCheckingStatus
+                                          .value)
+                                        const Padding(
+                                          padding: EdgeInsets.only(top: 6),
+                                          child: LinearProgressIndicator(),
+                                        ),
+                                    ],
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                        Obx(
+                          () => DefaultButton1(
+                            height: 50,
+                            width: screenWidth,
+                            buttonName: languagesController.tr(
+                              customRechargeController.hasPendingOrder.value
+                                  ? 'AFGHAN_CHECK_STATUS'
+                                  : 'SEND_TO_DESTINATION',
+                            ),
+                            onpressed: customRechargeController.isLoading.value
+                                ? null
+                                : () {
+                                    if (!customRechargeController
+                                            .hasPendingOrder
+                                            .value &&
+                                        customRechargeController
+                                            .numberController
+                                            .text
+                                            .trim()
+                                            .isEmpty) {
+                                      Fluttertoast.showToast(
+                                        msg: languagesController.tr(
+                                          'ENTER_REQUIRED_DATA',
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    customRechargeController.confirmOrder(
+                                      context,
+                                    );
+                                  },
                           ),
-                          onpressed: () {
-                            if (customRechargeController
-                                    .numberController
-                                    .text
-                                    .isEmpty ||
-                                customRechargeController
-                                    .amountController
-                                    .text
-                                    .isEmpty) {
-                              Fluttertoast.showToast(
-                                msg: languagesController.tr(
-                                  "ENTER_REQUIRED_DATA",
-                                ),
-                                toastLength: Toast.LENGTH_SHORT,
-                                gravity: ToastGravity.BOTTOM,
-                                timeInSecForIosWeb: 1,
-                                backgroundColor: Colors.black,
-                                textColor: Colors.white,
-                                fontSize: 16.0,
-                              );
-                            } else {
-                              showDialog(
-                                context: context,
-                                builder: (context) {
-                                  return AlertDialog(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(17),
-                                    ),
-                                    contentPadding: EdgeInsets.zero,
-                                    content: StatefulBuilder(
-                                      builder: (context, setState) {
-                                        return Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                              17,
-                                            ),
-                                            color: Colors.white,
-                                          ),
-                                          height: 220,
-                                          width: screenWidth,
-                                          child: Padding(
-                                            padding: EdgeInsets.all(15.0),
-                                            child: Obx(
-                                              () =>
-                                                  customRechargeController
-                                                          .isLoading
-                                                          .value ==
-                                                      false
-                                                  ? Column(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .spaceBetween,
-                                                      children: [
-                                                        SizedBox(height: 8),
-
-                                                        Text(
-                                                          languagesController.tr(
-                                                            "ARE_YOU_SURE_TO_TRANSFER",
-                                                          ),
-                                                          style: TextStyle(
-                                                            fontSize: 18,
-                                                          ),
-                                                        ),
-                                                        SizedBox(
-                                                          height: 50,
-                                                          width: screenWidth,
-                                                          child: Row(
-                                                            children: [
-                                                              Expanded(
-                                                                flex: 3,
-                                                                child: GestureDetector(
-                                                                  onTap: () {
-                                                                    customRechargeController
-                                                                        .placeOrder(
-                                                                          context,
-                                                                        );
-                                                                  },
-                                                                  child: Container(
-                                                                    decoration: BoxDecoration(
-                                                                      color: Colors
-                                                                          .green,
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                            6,
-                                                                          ),
-                                                                    ),
-                                                                    child: Center(
-                                                                      child: Text(
-                                                                        languagesController.tr(
-                                                                          "CONFIRMATION",
-                                                                        ),
-                                                                        style: TextStyle(
-                                                                          color:
-                                                                              Colors.white,
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                              SizedBox(
-                                                                width: 8,
-                                                              ),
-                                                              Expanded(
-                                                                flex: 2,
-                                                                child: GestureDetector(
-                                                                  onTap: () {
-                                                                    Navigator.pop(
-                                                                      context,
-                                                                    );
-                                                                  },
-                                                                  child: Container(
-                                                                    decoration: BoxDecoration(
-                                                                      color: Colors
-                                                                          .white,
-                                                                      borderRadius:
-                                                                          BorderRadius.circular(
-                                                                            6,
-                                                                          ),
-                                                                      border: Border.all(
-                                                                        width:
-                                                                            1,
-                                                                        color: Colors
-                                                                            .grey
-                                                                            .shade300,
-                                                                      ),
-                                                                    ),
-                                                                    child: Center(
-                                                                      child: Text(
-                                                                        languagesController.tr(
-                                                                          "CANCEL",
-                                                                        ),
-                                                                        style: TextStyle(
-                                                                          color:
-                                                                              Colors.black,
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    )
-                                                  : Container(
-                                                      height: 250,
-                                                      width: 250,
-                                                      child: Lottie.asset(
-                                                        'assets/loties/recharge.json',
-                                                      ),
-                                                    ),
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  );
-                                },
-                              );
-                            }
-                          },
                         ),
                       ],
                     ),
@@ -827,9 +728,13 @@ class _CreditTransferState extends State<CreditTransfer> {
                               ? RefreshIndicator(
                                   onRefresh: refresh,
                                   child: ListView.builder(
+                                    controller: scrollController,
                                     padding: EdgeInsets.all(0),
                                     shrinkWrap: true,
-                                    physics: BouncingScrollPhysics(),
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(
+                                          parent: BouncingScrollPhysics(),
+                                        ),
                                     itemCount: customhistoryController
                                         .finalList
                                         .length,
@@ -837,14 +742,15 @@ class _CreditTransferState extends State<CreditTransfer> {
                                       final data = customhistoryController
                                           .finalList[index];
 
-                                      return Container(
+                                      return Card(
                                         margin: EdgeInsets.only(bottom: 5),
-                                        width: screenWidth,
-                                        decoration: BoxDecoration(
+                                        elevation: 0,
+                                        color: Colors.white,
+                                        surfaceTintColor: Colors.transparent,
+                                        shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(
                                             10,
                                           ),
-                                          color: Colors.white,
                                         ),
                                         child: Column(
                                           children: [
@@ -1003,7 +909,7 @@ class _CreditTransferState extends State<CreditTransfer> {
                                                                 .tr("AMOUNT"),
                                                           ),
                                                           Text(
-                                                            "${data.bundle.amount} ${box.read("currency_code")}",
+                                                            "${data.bundle?.amount ?? ''} ${box.read("currency_code")}",
                                                             style: TextStyle(
                                                               fontWeight:
                                                                   FontWeight
@@ -1112,6 +1018,7 @@ class _CreditTransferState extends State<CreditTransfer> {
                               ? SizedBox()
                               : ListView.builder(
                                   shrinkWrap: true,
+                                  controller: scrollController,
                                   physics: BouncingScrollPhysics(),
                                   itemCount:
                                       customhistoryController.finalList.length,
@@ -1119,12 +1026,13 @@ class _CreditTransferState extends State<CreditTransfer> {
                                     final data = customhistoryController
                                         .finalList[index];
 
-                                    return Container(
+                                    return Card(
                                       margin: EdgeInsets.only(bottom: 5),
-                                      width: screenWidth,
-                                      decoration: BoxDecoration(
+                                      elevation: 0,
+                                      color: Colors.white,
+                                      surfaceTintColor: Colors.transparent,
+                                      shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(10),
-                                        color: Colors.white,
                                       ),
                                       child: Column(
                                         children: [
@@ -1267,7 +1175,7 @@ class _CreditTransferState extends State<CreditTransfer> {
                                                               .tr("AMOUNT"),
                                                         ),
                                                         Text(
-                                                          "${data.bundle.amount} ${box.read("currency_code")}",
+                                                          "${data.bundle?.amount ?? ''} ${box.read("currency_code")}",
                                                           style: TextStyle(
                                                             fontWeight:
                                                                 FontWeight.w500,

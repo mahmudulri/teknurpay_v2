@@ -475,5 +475,21 @@
     "NUMBER": "Number",
     "CHOOSE_WHERE_YOU_SENT_THE_PAYMENT": "Choose where you sent the payment",
     "NO_PAYMENT_METHOD_FOUND": "No payment method found",
-    "CONTINUE": "Continue"
+    "CONTINUE": "Continue",
+    "ORDER_SUBMITTED_SUCCESSFULLY": "Order submitted successfully.",
+    "CHECK_ORDER_STATUS_IN_ORDERS": "You can check the current order status in the Orders section.",
+    "ORDER_SUBMISSION_FAILED": "Order submission failed",
+    "AFGHAN_MIN_AMOUNT": "Minimum custom recharge amount is 30 AFN.",
+    "AFGHAN_PROCESSING": "Processing your order",
+    "AFGHAN_CHECKING": "Checking order confirmation",
+    "AFGHAN_PLEASE_WAIT": "Please wait. Do not submit another order.",
+    "AFGHAN_PENDING_TITLE": "Request sent — awaiting confirmation",
+    "AFGHAN_PENDING_MESSAGE": "Your request was sent. We are checking whether the order was registered. Please do not submit it again. Check the orders below or contact support if confirmation is still pending.",
+    "AFGHAN_HISTORY_FAILED": "Could not refresh orders. Your submission result has not changed. Please refresh the list again.",
+    "AFGHAN_CHECK_STATUS": "Check again",
+    "AFGHAN_REFRESH_ORDERS": "Refresh orders",
+    "AFGHAN_VERIFIED": "I have verified with support",
+    "AFGHAN_RESOLVE_WARNING": "Only continue after support has confirmed the outcome of this recharge. This clears the submission lock; it does not cancel or refund the previous order. Submitting again could create a duplicate.",
+    "AFGHAN_PENDING_NOTICE": "Request sent. Confirmation is pending. Please do not submit another order.",
+    "CONFIRM": "Confirm"
 }

@@ -396,12 +396,10 @@ class _NetworkState extends State<Network> {
                                             .value
                                             .data!
                                             .resellers[index];
-                                        return Container(
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
+                                        return Material(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            10,
                                           ),
                                           child: Theme(
                                             data: Theme.of(context).copyWith(

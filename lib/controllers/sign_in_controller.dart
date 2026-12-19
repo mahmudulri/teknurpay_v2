@@ -1,3 +1,4 @@
+import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -47,9 +48,11 @@ class SignInController extends GetxController {
         return;
       }
 
+      // English unless the user picked another language on this screen.
       final headers = {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
+        'Accept-Language': ApiHeaders.languageIso,
       };
 
       final url = Uri.parse(

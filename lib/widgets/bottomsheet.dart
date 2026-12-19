@@ -835,22 +835,50 @@ class LogoutDialogBox extends StatelessWidget {
                     flex: 2,
                     child: GestureDetector(
                       onTap: () async {
-                        signInController.usernameController.clear();
-                        signInController.passwordController.clear();
-
                         final FcmDeviceTokenController fcmController =
                             Get.find<FcmDeviceTokenController>();
+
+                        if (fcmController.isDeletingToken.value) {
+                          return;
+                        }
+
+                        debugPrint("========== LOGOUT START ==========");
 
                         final bool tokenDisabled = await fcmController
                             .disableTokenBeforeLogout();
 
-                        box.remove("userToken");
+                        debugPrint("FCM Token Disabled: $tokenDisabled");
+
+                        if (!tokenDisabled) {
+                          debugPrint(
+                            "FCM token DELETE failed. Logout cancelled.",
+                          );
+
+                          Get.snackbar(
+                            "Logout Failed",
+                            "Unable to remove notification token. Please try again.",
+                            snackPosition: SnackPosition.BOTTOM,
+                          );
+
+                          return;
+                        }
+
+                        // DELETE successful; clear local session.
+                        await box.remove("userToken");
+
+                        signInController.usernameController.clear();
+                        signInController.passwordController.clear();
+
+                        debugPrint("FCM token removed successfully.");
+                        debugPrint("User session cleared.");
+                        debugPrint("========== LOGOUT COMPLETE ==========");
+
                         mypagecontroller.changePage(
                           Homepages(),
                           isMainPage: false,
                         );
 
-                        Get.to(() => SignInScreen());
+                        Get.offAll(() => SignInScreen());
                       },
                       child: Container(
                         decoration: BoxDecoration(

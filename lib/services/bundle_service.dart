@@ -10,7 +10,7 @@ class BundlesApi {
 
   Map<String, String> _filters(int pageNo) => {
     'page': pageNo.toString(),
-    'per_page': '15',
+    'per_page': '10',
     'country_id': box.read('country_id')?.toString() ?? '',
     'validity_type': box.read('validity_type')?.toString() ?? '',
     'service_category_id': box.read('service_category_id')?.toString() ?? '',
@@ -22,7 +22,7 @@ class BundlesApi {
       '${ApiEndPoints.baseUrl}bundles',
     ).replace(queryParameters: parameters);
 
-    // print(url);
+    print(url);
     final response = await http.get(url, headers: ApiHeaders.authenticated());
     if (response.statusCode == 200) {
       return BundleModel.fromJson(json.decode(response.body));
