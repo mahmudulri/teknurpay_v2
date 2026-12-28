@@ -59,14 +59,24 @@ class DashboardController extends GetxController {
     UserBalanceController(),
   );
 
-  Future<void> fetchDashboardData() async {
+  int _lastRequest = 0;
+  int _shownRequest = 0;
+
+  /// With [silent] the data on the screen stays there until the new one comes.
+  Future<void> fetchDashboardData({bool silent = false}) async {
     // Signed out (logout opens a fresh home page): nothing to load.
     final token = GetStorage().read("userToken")?.toString() ?? "";
     if (token.isEmpty) return;
 
     try {
-      isLoading.value = true;
+      if (!silent || alldashboardData.value.data == null) {
+        isLoading.value = true;
+      }
+      final request = ++_lastRequest;
       await DashboardApi().fetchDashboard().then((value) {
+        // A late answer must not replace a newer balance.
+        if (request < _shownRequest) return;
+        _shownRequest = request;
         alldashboardData.value = value;
         userBalanceController.balance.value = alldashboardData
             .value

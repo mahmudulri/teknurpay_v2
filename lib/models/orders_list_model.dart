@@ -4,7 +4,6 @@
 
 // ignore_for_file: prefer_if_null_operators
 
-import 'package:meta/meta.dart';
 import 'dart:convert';
 
 OrderListModel OrderListModelFromJson(String str) =>

@@ -10,8 +10,6 @@ import '../controllers/commission_group_controller.dart';
 import '../global_controller/font_controller.dart';
 import '../global_controller/languages_controller.dart';
 import '../global_controller/page_controller.dart';
-import '../pages/homepages.dart';
-import '../utils/colors.dart';
 import '../widgets/authtextfield.dart';
 import '../widgets/bottomsheet.dart';
 
@@ -25,7 +23,7 @@ class CommissionGroupScreen extends StatefulWidget {
 class _CommissionGroupScreenState extends State<CommissionGroupScreen> {
   final box = GetStorage();
 
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   final commissionlistController = Get.find<CommissionGroupController>();
 
@@ -364,7 +362,7 @@ class _CreateGroupBoxState extends State<CreateGroupBox> {
     ];
   }
 
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   @override
   Widget build(BuildContext context) {

@@ -1,12 +1,10 @@
 import 'package:teknurpay/global_controller/page_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 
 import '../controllers/help_controller.dart';
 import '../global_controller/languages_controller.dart';
-import '../pages/homepages.dart';
 import '../widgets/bottomsheet.dart';
 
 class Helpscreen extends StatefulWidget {

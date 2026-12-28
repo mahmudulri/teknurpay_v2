@@ -1,7 +1,5 @@
-import 'dart:convert';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:teknurpay/helpers/api_client.dart' as http;
 import 'package:timezone_utc_offset/timezone_utc_offset.dart';
 
 class TimeZoneController extends GetxController {

@@ -3,7 +3,6 @@ import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/helpers/api_client.dart' as http;
 import '../helpers/api_headers.dart';
 import '../models/help_model.dart';
-import '../models/service_model.dart';
 import '../utils/api_endpoints.dart';
 
 class HelpServiceApi {

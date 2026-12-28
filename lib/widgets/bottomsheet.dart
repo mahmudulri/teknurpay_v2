@@ -6,15 +6,12 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:teknurpay/widgets/custom_text.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:teknurpay/controllers/drawer_controller.dart';
 import 'package:teknurpay/controllers/support_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/global_controller/page_controller.dart';
 import 'package:teknurpay/screens/helpscreen.dart';
-import 'package:teknurpay/screens/termscondition.dart';
 import 'package:teknurpay/utils/colors.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -23,11 +20,9 @@ import '../helpers/logout.dart';
 import '../screens/change_password_screen.dart';
 import '../screens/change_pin.dart';
 import '../screens/commission_group_screen.dart';
-import '../screens/hawala_list_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/selling_price_screen.dart';
 import '../screens/settings_screen.dart';
-import 'drawer.dart';
 import 'package:teknurpay/widgets/submit_lock.dart';
 
 class CustomFullScreenSheet extends StatefulWidget {
@@ -47,7 +42,7 @@ class CustomFullScreenSheet extends StatefulWidget {
 }
 
 class _CustomFullScreenSheetState extends State<CustomFullScreenSheet> {
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   final box = GetStorage();
   final Mypagecontroller mypagecontroller = Get.find();
@@ -800,7 +795,7 @@ class ContactDialogBox extends StatelessWidget {
 class LogoutDialogBox extends StatelessWidget {
   LogoutDialogBox({super.key});
 
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   @override
   Widget build(BuildContext context) {

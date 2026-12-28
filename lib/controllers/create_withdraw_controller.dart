@@ -7,10 +7,6 @@ import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/helpers/api_client.dart' as http;
 import 'package:teknurpay/utils/api_endpoints.dart';
 
-import 'withdrawlist_controller.dart';
-
-final withdrawlistController = Get.find<WithdrawlistController>();
-
 class CreateWithdrawController extends GetxController {
   final box = GetStorage();
 

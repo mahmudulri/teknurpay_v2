@@ -7,7 +7,7 @@ import '../accounting/accounting_base.dart';
 
 import '../utils/colors.dart';
 
-LanguagesController languagesController = Get.put(LanguagesController());
+LanguagesController languagesController = Get.find<LanguagesController>();
 
 class AccountingPinPad {
   static void show(BuildContext context) {

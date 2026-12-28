@@ -9,10 +9,6 @@ import 'package:teknurpay/helpers/api_client.dart' as http;
 import 'package:teknurpay/accounting/controllers/counter_party_controller.dart';
 import '../../utils/api_endpoints.dart';
 
-CounterPartyController counterPartyController = Get.put(
-  CounterPartyController(),
-);
-
 class DeleteCounterpartyController extends GetxController {
   final box = GetStorage();
 
@@ -40,9 +36,13 @@ class DeleteCounterpartyController extends GetxController {
       print("statuscode${response.statusCode}");
       final results = jsonDecode(response.body);
       if (response.statusCode == 200) {
-        counterPartyController.initialpage = 1;
-        counterPartyController.finalList.clear();
-        counterPartyController.fetchcounterpary();
+        // The controller of the page that is open now.
+        if (Get.isRegistered<CounterPartyController>()) {
+          final parties = Get.find<CounterPartyController>();
+          parties.initialpage = 1;
+          parties.finalList.clear();
+          parties.fetchcounterpary();
+        }
         if (results["success"] == true) {
           Fluttertoast.showToast(
             msg: results["message"],

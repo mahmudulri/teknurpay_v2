@@ -3,7 +3,6 @@ import 'package:teknurpay/widgets/button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -16,11 +15,7 @@ import '../global_controller/font_controller.dart';
 import '../global_controller/languages_controller.dart';
 import '../global_controller/page_controller.dart';
 import '../models/service_category_model.dart';
-import '../widgets/authtextfield.dart';
 import '../widgets/bottomsheet.dart';
-import '../widgets/button_one.dart';
-import 'commission_transfer_screen.dart';
-import 'selling_price_screen.dart';
 
 class CreateTransferScreen extends StatefulWidget {
   const CreateTransferScreen({super.key});
@@ -30,7 +25,7 @@ class CreateTransferScreen extends StatefulWidget {
 }
 
 class _CreateTransferScreenState extends State<CreateTransferScreen> {
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   final dashboardController = Get.find<DashboardController>();
 
@@ -54,7 +49,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
     var screenHeight = MediaQuery.of(context).size.height;
     var screenWidth = MediaQuery.of(context).size.width;
 
-    LanguagesController languagesController = Get.put(LanguagesController());
+    LanguagesController languagesController = Get.find<LanguagesController>();
     final Mypagecontroller mypagecontroller = Get.find();
 
     final box = GetStorage();

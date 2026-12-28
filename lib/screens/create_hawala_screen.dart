@@ -1,8 +1,5 @@
-import 'dart:io';
-
 import 'package:teknurpay/widgets/custom_text.dart';
 import 'package:teknurpay/widgets/button.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -15,15 +12,12 @@ import '../controllers/branch_controller.dart';
 import '../controllers/conversation_controller.dart';
 import '../controllers/currency_controller.dart';
 import '../controllers/hawala_currency_controller.dart';
-import '../controllers/sign_in_controller.dart';
 import '../global_controller/font_controller.dart';
 import '../global_controller/languages_controller.dart';
 import '../global_controller/page_controller.dart';
 import '../utils/colors.dart';
 import '../widgets/authtextfield.dart';
 import '../widgets/bottomsheet.dart';
-import '../widgets/button_one.dart';
-import 'hawala_list_screen.dart';
 
 class HawalaScreen extends StatefulWidget {
   HawalaScreen({super.key});
@@ -37,9 +31,7 @@ class _HawalaScreenState extends State<HawalaScreen> {
   final AddHawalaController addHawalaController = Get.put(
     AddHawalaController(),
   );
-  SignInController signInController = Get.put(SignInController());
-
-  final CurrencyController currencyController = Get.put(CurrencyController());
+  final CurrencyController currencyController = Get.find<CurrencyController>();
   final BranchController branchController = Get.put(BranchController());
 
   HawalaCurrencyController hawalaCurrencyController = Get.put(
@@ -52,7 +44,7 @@ class _HawalaScreenState extends State<HawalaScreen> {
 
   RxString person = "".obs;
   final pageController = Get.find<Mypagecontroller>();
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   ConversationController conversationController = Get.put(
     ConversationController(),

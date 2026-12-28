@@ -7,12 +7,9 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/global_controller/page_controller.dart';
-import 'package:teknurpay/pages/network.dart';
 import 'package:teknurpay/utils/colors.dart';
 import 'package:teknurpay/widgets/authtextfield.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
-import 'package:teknurpay/widgets/button_one.dart';
-import 'package:teknurpay/widgets/drawer.dart';
 
 import '../controllers/change_balance_controller.dart';
 
@@ -31,12 +28,14 @@ class _ChangeBalanceState extends State<ChangeBalance> {
   final BalanceController balanceController = Get.put(BalanceController());
   final box = GetStorage();
 
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    // The controller outlives this page: nothing from the last time.
+    balanceController.amountController.clear();
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: Colors.white, // Status bar background color

@@ -4,12 +4,6 @@ import '../models/commision_group_model.dart';
 import '../services/commsion_grouplist_service.dart';
 
 class CommissionGroupController extends GetxController {
-  @override
-  void onInit() {
-    fetchGrouplist();
-    super.onInit();
-  }
-
   var isLoading = false.obs;
 
   var allgrouplist = ComissionGroupModel().obs;

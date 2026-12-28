@@ -1,9 +1,7 @@
 import 'dart:convert';
 
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/helpers/api_client.dart' as http;
-import 'package:teknurpay/models/orders_list_model.dart';
 
 import '../helpers/api_headers.dart';
 import '../models/payment_model.dart';

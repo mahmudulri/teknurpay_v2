@@ -14,24 +14,21 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/controllers/bundle_controller.dart';
-import 'package:teknurpay/controllers/confirm_pin_controller.dart';
 import 'package:teknurpay/controllers/country_list_controller.dart';
 import 'package:teknurpay/controllers/dashboard_controller.dart';
-import 'package:teknurpay/controllers/drawer_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/screens/credit_transfer.dart';
 import '../controllers/categories_controller.dart';
 import '../controllers/company_controller.dart';
-import '../controllers/conversation_controller.dart';
-import '../controllers/custom_recharge_controller.dart';
 import '../global_controller/balance_controller.dart';
 import '../global_controller/font_controller.dart';
+import '../controllers/currency_controller.dart';
+import '../controllers/recharge_config_controller.dart';
 import '../global_controller/page_controller.dart';
 import '../models/country_list_model.dart';
 import '../screens/country_selection.dart';
 import '../screens/recharge_screen.dart';
 import '../screens/service_screen.dart';
-import '../screens/social_bundles.dart';
 import '../utils/colors.dart';
 import '../widgets/bottomsheet.dart';
 import 'package:intl/intl.dart';
@@ -43,7 +40,24 @@ class Homepages extends StatefulWidget {
   State<Homepages> createState() => _HomepagesState();
 }
 
-class _HomepagesState extends State<Homepages> {
+class _HomepagesState extends State<Homepages> with MainTabRefresh {
+  @override
+  int get tabIndex => 0;
+
+  @override
+  void onTabShownAgain() {
+    dashboardController.fetchDashboardData(silent: true);
+    notificationController.fetchData();
+    // These rarely change: only if they are still missing.
+    if (companyController.allcompanies.value.data == null) {
+      companyController.fetchCompany();
+    }
+    if (countrylistController.finalCountryList.isEmpty) {
+      countrylistController.fetchCountryData();
+    }
+    _loadMissingCategories();
+  }
+
   List mycolor = [
     Color(0xffF4EBFC),
     Color(0xff7D9AFF).withOpacity(0.14),
@@ -63,34 +77,29 @@ class _HomepagesState extends State<Homepages> {
 
   // final dashboardController = Get.find<DashboardController>();
 
-  DashboardController dashboardController = Get.put(DashboardController());
+  DashboardController dashboardController = Get.find<DashboardController>();
   final bundleController = Get.find<BundleController>();
 
   final box = GetStorage();
 
-  final confirmPinController = Get.find<ConfirmPinController>();
-
   final NumberFormat _formatter = NumberFormat('#,##0');
 
-  LanguagesController languagesController = Get.put(LanguagesController());
-  MyDrawerController drawerController = Get.put(MyDrawerController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
   NotificationController notificationController = Get.put(
     NotificationController(),
   );
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  CountryListController countrylistController = Get.put(
-    CountryListController(),
-  );
+  CountryListController countrylistController =
+      Get.find<CountryListController>();
 
   final categorisListController = Get.find<CategorisListController>();
 
   final countryListController = Get.find<CountryListController>();
 
-  UserBalanceController userBalanceController = Get.put(
-    UserBalanceController(),
-  );
+  UserBalanceController userBalanceController =
+      Get.find<UserBalanceController>();
 
   // var items = <Map<String, String>>[].obs;
   List<Map<String, String>> get items {
@@ -146,6 +155,8 @@ class _HomepagesState extends State<Homepages> {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 3), (_) {
       if (!mounted || !_pageController.hasClients) return;
+      // Nobody sees the slider while another page is open.
+      if (!mypagecontroller.isTabVisible(tabIndex)) return;
 
       final sliderItems =
           dashboardController
@@ -189,9 +200,27 @@ class _HomepagesState extends State<Homepages> {
     // After this frame: the fetch flips isLoading right away, and other
     // pages still on screen are listening to it (setState during build).
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) dashboardController.fetchDashboardData();
+      // Splash and login have usually started this request already.
+      if (mounted && !dashboardController.isLoading.value) {
+        dashboardController.fetchDashboardData();
+      }
+      if (mounted) _loadRates();
     });
 
+    _loadMissingCategories();
+  }
+
+  // Ready before the credit transfer page is opened; it reloads them itself.
+  void _loadRates() {
+    final currencies = Get.find<CurrencyController>();
+    if (currencies.allcurrencylist.value.data == null) {
+      currencies.fetchCurrencyList();
+    }
+    final config = Get.find<RechargeConfigController>();
+    if (config.allsettings.value.data == null) config.fetchrechargeConfig();
+  }
+
+  void _loadMissingCategories() {
     final cachedCategories =
         categorisListController.allcategorieslist.value.data?.servicecategories;
     if (cachedCategories == null && !categorisListController.isLoading.value) {
@@ -225,13 +254,6 @@ class _HomepagesState extends State<Homepages> {
   }
 
   final companyController = Get.find<CompanyController>();
-  ConversationController conversationController = Get.put(
-    ConversationController(),
-  );
-  CustomRechargeController customRechargeController = Get.put(
-    CustomRechargeController(),
-  );
-
   final PageController _pageController = PageController();
   final Mypagecontroller mypagecontroller = Get.find();
   var currentIndex = 0.obs;
@@ -923,18 +945,10 @@ class _HomepagesState extends State<Homepages> {
                                             }
 
                                             final serviceController =
-                                                Get.isRegistered<
-                                                  ServiceController
-                                                >()
-                                                ? Get.find<ServiceController>()
-                                                : Get.put(ServiceController());
+                                                Get.find<ServiceController>();
 
                                             final bundleController =
-                                                Get.isRegistered<
-                                                  BundleController
-                                                >()
-                                                ? Get.find<BundleController>()
-                                                : Get.put(BundleController());
+                                                Get.find<BundleController>();
 
                                             serviceController.reserveDigit
                                                 .clear();

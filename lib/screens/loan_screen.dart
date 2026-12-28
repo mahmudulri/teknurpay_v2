@@ -3,21 +3,15 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:teknurpay/controllers/dashboard_controller.dart';
-import 'package:teknurpay/controllers/drawer_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/global_controller/page_controller.dart';
-import 'package:teknurpay/screens/add_new_user.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
 import '../controllers/loanlist_controller.dart';
-import '../controllers/payments_controller.dart';
 import '../controllers/request_loan_controller.dart';
 import '../global_controller/font_controller.dart';
 import '../widgets/custom_text.dart';
-import 'create_payments_screen.dart';
 import 'package:teknurpay/widgets/submit_lock.dart';
 
 class RequestLoanScreen extends StatefulWidget {
@@ -29,7 +23,7 @@ class RequestLoanScreen extends StatefulWidget {
 
 final Mypagecontroller mypagecontroller = Get.find();
 
-LanguagesController languagesController = Get.put(LanguagesController());
+LanguagesController languagesController = Get.find<LanguagesController>();
 
 class _RequestLoanScreenState extends State<RequestLoanScreen> {
   List orderStatus = [];
@@ -52,9 +46,6 @@ class _RequestLoanScreenState extends State<RequestLoanScreen> {
 
   final box = GetStorage();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  final dashboardController = Get.find<DashboardController>();
-  MyDrawerController drawerController = Get.put(MyDrawerController());
-
   LoanlistController loanlistController = Get.put(LoanlistController());
   RequestLoanController requestLoanController = Get.put(
     RequestLoanController(),

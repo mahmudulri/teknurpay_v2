@@ -3,15 +3,11 @@ import 'package:teknurpay/widgets/button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:teknurpay/controllers/sub_reseller_password_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/global_controller/page_controller.dart';
-import 'package:teknurpay/pages/network.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
-import 'package:teknurpay/widgets/button_one.dart';
-import 'package:teknurpay/widgets/drawer.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../global_controller/font_controller.dart';
@@ -30,13 +26,16 @@ class _SetPasswordState extends State<SetPassword> {
     SubresellerPassController(),
   );
 
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    // The controller outlives this page: nothing from the last time.
+    passwordConttroller.newpassController.clear();
+    passwordConttroller.confirmpassController.clear();
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: Colors.white, // Status bar background color

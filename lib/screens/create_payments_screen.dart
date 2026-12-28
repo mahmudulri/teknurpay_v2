@@ -13,7 +13,6 @@ import '../controllers/add_payment_controller.dart';
 import '../controllers/currency_controller.dart';
 import '../controllers/payment_method_controller.dart';
 import '../controllers/payment_type_controller.dart';
-import '../controllers/sign_in_controller.dart';
 import '../global_controller/font_controller.dart';
 import '../global_controller/languages_controller.dart';
 import '../global_controller/page_controller.dart';
@@ -21,7 +20,6 @@ import '../models/payment_method_model.dart';
 import '../utils/colors.dart';
 import '../widgets/authtextfield.dart';
 import '../widgets/bottomsheet.dart';
-import 'receipts_screen.dart';
 
 class CreatePaymentsScreen extends StatefulWidget {
   CreatePaymentsScreen({super.key});
@@ -33,9 +31,7 @@ class CreatePaymentsScreen extends StatefulWidget {
 class _CreatePaymentsScreenState extends State<CreatePaymentsScreen> {
   final Mypagecontroller mypagecontroller = Get.find();
 
-  SignInController signInController = Get.put(SignInController());
-
-  CurrencyController currencyController = Get.put(CurrencyController());
+  CurrencyController currencyController = Get.find<CurrencyController>();
   PaymentMethodController paymentMethodController = Get.put(
     PaymentMethodController(),
   );
@@ -68,7 +64,7 @@ class _CreatePaymentsScreenState extends State<CreatePaymentsScreen> {
 
   RxString person = "".obs;
   final pageController = Get.find<Mypagecontroller>();
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   AddPaymentController addPaymentController = Get.put(AddPaymentController());
 

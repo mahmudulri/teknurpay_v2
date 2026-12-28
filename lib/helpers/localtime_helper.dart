@@ -1,10 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
-import 'package:teknurpay/global_controller/time_zone_controller.dart';
-
-import '../global_controller/font_controller.dart';
 
 String convertToDate(String utcTimeString) {
   try {

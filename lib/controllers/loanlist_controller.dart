@@ -1,8 +1,5 @@
 import 'package:get/get.dart';
-import 'package:teknurpay/models/district_model.dart';
-import 'package:teknurpay/services/district_service.dart';
 
-import '../models/country_list_model.dart';
 import '../models/loan_balance_model.dart';
 import '../services/loan_balance_service.dart';
 

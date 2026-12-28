@@ -9,8 +9,6 @@ import 'package:teknurpay/helpers/api_client.dart' as http;
 import '../../utils/api_endpoints.dart';
 import 'office_list_controller.dart';
 
-OfficeListController officeListController = Get.put(OfficeListController());
-
 class DeleteOfficeController extends GetxController {
   final box = GetStorage();
 
@@ -37,9 +35,13 @@ class DeleteOfficeController extends GetxController {
       print("statuscode${response.statusCode}");
       final results = jsonDecode(response.body);
       if (response.statusCode == 200) {
-        officeListController.initialpage = 1;
-        officeListController.finalList.clear();
-        officeListController.fetchofficelist();
+        // The controller of the page that is open now.
+        if (Get.isRegistered<OfficeListController>()) {
+          final offices = Get.find<OfficeListController>();
+          offices.initialpage = 1;
+          offices.finalList.clear();
+          offices.fetchofficelist();
+        }
         if (results["success"] == true) {
           Fluttertoast.showToast(
             msg: results["message"],

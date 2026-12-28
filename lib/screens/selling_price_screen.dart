@@ -14,7 +14,6 @@ import '../global_controller/font_controller.dart';
 import '../global_controller/languages_controller.dart';
 import '../global_controller/page_controller.dart';
 import '../models/service_category_model.dart';
-import '../pages/homepages.dart';
 import '../utils/colors.dart';
 import '../widgets/bottomsheet.dart';
 import '../widgets/button.dart';
@@ -29,7 +28,7 @@ class SellingPriceScreen extends StatefulWidget {
 }
 
 class _SellingPriceScreenState extends State<SellingPriceScreen> {
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   final SellingPriceController sellingPriceController = Get.put(
     SellingPriceController(),
@@ -211,6 +210,18 @@ class _SellingPriceScreenState extends State<SellingPriceScreen> {
                                 .value
                                 .data!
                                 .pricings![index];
+                            // Null when the service of this price does not exist any more.
+                            final company = serviceController
+                                .allservices
+                                .value
+                                .data
+                                ?.services
+                                .firstWhereOrNull(
+                                  (srvs) =>
+                                      srvs.id.toString() ==
+                                      data.serviceId.toString(),
+                                )
+                                ?.company;
                             return Container(
                               height: 100,
                               width: screenWidth,
@@ -231,23 +242,14 @@ class _SellingPriceScreenState extends State<SellingPriceScreen> {
                                       height: 60,
                                       width: 60,
                                       decoration: BoxDecoration(
-                                        image: DecorationImage(
-                                          image: NetworkImage(
-                                            serviceController
-                                                .allservices
-                                                .value
-                                                .data!
-                                                .services
-                                                .firstWhere(
-                                                  (srvs) =>
-                                                      srvs.id.toString() ==
-                                                      data.serviceId.toString(),
-                                                )
-                                                .company!
-                                                .companyLogo
-                                                .toString(),
-                                          ),
-                                        ),
+                                        image: company?.companyLogo == null
+                                            ? null
+                                            : DecorationImage(
+                                                image: NetworkImage(
+                                                  company!.companyLogo
+                                                      .toString(),
+                                                ),
+                                              ),
                                       ),
                                     ),
                                     SizedBox(width: 5),
@@ -261,20 +263,9 @@ class _SellingPriceScreenState extends State<SellingPriceScreen> {
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
-                                                serviceController
-                                                    .allservices
-                                                    .value
-                                                    .data!
-                                                    .services
-                                                    .firstWhere(
-                                                      (srvs) =>
-                                                          srvs.id.toString() ==
-                                                          data.serviceId
-                                                              .toString(),
-                                                    )
-                                                    .company!
-                                                    .companyName
-                                                    .toString(),
+                                                company?.companyName
+                                                        ?.toString() ??
+                                                    "-",
                                               ),
                                               Text(
                                                 categorisListController
@@ -804,7 +795,7 @@ class DeleteDialog extends StatelessWidget {
     DeleteSellingPriceController(),
   );
 
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   @override
   Widget build(BuildContext context) {

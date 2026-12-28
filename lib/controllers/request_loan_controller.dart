@@ -1,16 +1,12 @@
 import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/helpers/api_client.dart' as http;
 import 'package:teknurpay/utils/api_endpoints.dart';
-import '../global_controller/page_controller.dart';
-import '../pages/network.dart';
 import 'loanlist_controller.dart';
-import 'sub_reseller_controller.dart';
 
 class RequestLoanController extends GetxController {
   final box = GetStorage();

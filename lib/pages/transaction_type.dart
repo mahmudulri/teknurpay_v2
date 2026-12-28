@@ -1,28 +1,18 @@
 import 'package:teknurpay/screens/withdraw_screen.dart';
-import 'package:teknurpay/widgets/button_one.dart';
 import 'package:teknurpay/widgets/custom_text.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
-import 'package:teknurpay/controllers/transaction_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
-import 'package:teknurpay/utils/colors.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
-import 'package:teknurpay/widgets/drawer.dart';
 
 import '../controllers/dashboard_controller.dart';
-import '../controllers/drawer_controller.dart';
 import '../global_controller/page_controller.dart';
 import '../screens/commission_transfer_screen.dart';
 import '../screens/hawala_list_screen.dart';
 import '../screens/hawala_rates_screen.dart';
 import '../screens/receipts_screen.dart';
 import '../screens/loan_screen.dart';
-import '../screens/welcomescreen.dart';
-import '../widgets/button.dart';
 import '../widgets/payment_button.dart';
 import 'transactions.dart';
 
@@ -36,12 +26,9 @@ class TransactionsType extends StatefulWidget {
 class _TransactionsTypeState extends State<TransactionsType> {
   final Mypagecontroller mypagecontroller = Get.find();
 
-  final transactionController = Get.find<TransactionController>();
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final dashboardController = Get.find<DashboardController>();
-  MyDrawerController drawerController = Get.put(MyDrawerController());
-
   @override
   void initState() {
     super.initState();

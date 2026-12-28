@@ -2,7 +2,6 @@ import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -10,8 +9,6 @@ import 'package:teknurpay/helpers/api_client.dart' as http;
 
 import '../utils/api_endpoints.dart';
 import 'hawala_list_controller.dart';
-
-final hawalalistController = Get.find<HawalaListController>();
 
 class CancelHawalaController extends GetxController {
   final box = GetStorage();
@@ -53,7 +50,9 @@ class CancelHawalaController extends GetxController {
           );
 
           isLoading.value = false;
-          hawalalistController.fetchhawala();
+          if (Get.isRegistered<HawalaListController>()) {
+            Get.find<HawalaListController>().fetchhawala();
+          }
         } else {
           Get.snackbar(
             "Opps !",

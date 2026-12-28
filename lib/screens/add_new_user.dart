@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'package:teknurpay/widgets/button.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,26 +6,19 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:teknurpay/controllers/add_sub_reseller_controller.dart';
 import 'package:teknurpay/controllers/country_list_controller.dart';
-import 'package:teknurpay/controllers/dashboard_controller.dart';
 import 'package:teknurpay/controllers/district_controller.dart';
-import 'package:teknurpay/controllers/drawer_controller.dart';
 import 'package:teknurpay/controllers/province_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/global_controller/page_controller.dart';
-import 'package:teknurpay/pages/homepages.dart';
-import 'package:teknurpay/pages/network.dart';
 import 'package:teknurpay/utils/colors.dart';
 import 'package:teknurpay/widgets/authtextfield.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
 import 'package:teknurpay/widgets/button_one.dart';
 
 import '../controllers/commission_group_controller.dart';
-import '../global_controller/font_controller.dart';
 import '../widgets/custom_text.dart';
-import '../widgets/drawer.dart';
 
 class AddNewUser extends StatefulWidget {
   const AddNewUser({super.key});
@@ -51,20 +43,17 @@ class _AddNewUserState extends State<AddNewUser> {
   final box = GetStorage();
   final Mypagecontroller mypagecontroller = Get.find();
 
-  final LanguagesController languagesController = Get.put(
-    LanguagesController(),
-  );
-  final AddSubResellerController addSubResellerController = Get.put(
-    AddSubResellerController(),
-  );
+  final LanguagesController languagesController =
+      Get.find<LanguagesController>();
+  final AddSubResellerController addSubResellerController =
+      Get.find<AddSubResellerController>();
 
-  final CountryListController countryListController = Get.put(
-    CountryListController(),
-  );
+  final CountryListController countryListController =
+      Get.find<CountryListController>();
 
-  final ProvinceController provinceController = Get.put(ProvinceController());
+  final ProvinceController provinceController = Get.find<ProvinceController>();
 
-  final DistrictController districtController = Get.put(DistrictController());
+  final DistrictController districtController = Get.find<DistrictController>();
 
   String selected_comissiongroup = "";
 
@@ -75,17 +64,13 @@ class _AddNewUserState extends State<AddNewUser> {
   String selected_district = "";
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  final dashboardController = Get.find<DashboardController>();
-
-  CommissionGroupController commissionlistController = Get.put(
-    CommissionGroupController(),
-  );
+  CommissionGroupController commissionlistController =
+      Get.find<CommissionGroupController>();
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    commissionlistController.fetchGrouplist();
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: Colors.white, // Status bar background color

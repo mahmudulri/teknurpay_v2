@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:teknurpay/controllers/drawer_controller.dart';
-import 'package:teknurpay/utils/colors.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
-import 'package:teknurpay/controllers/bundle_controller.dart';
 import 'package:teknurpay/controllers/service_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/global_controller/page_controller.dart';
@@ -23,8 +20,7 @@ class ServiceScreen extends StatefulWidget {
 class _ServiceScreenState extends State<ServiceScreen> {
   final serviceController = Get.find<ServiceController>();
 
-  final bundleController = Get.find<BundleController>();
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   // final confirmPinController = Get.find<ConfirmPinController>();
 
@@ -46,8 +42,6 @@ class _ServiceScreenState extends State<ServiceScreen> {
   }
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
-  MyDrawerController drawerController = Get.put(MyDrawerController());
 
   @override
   Widget build(BuildContext context) {

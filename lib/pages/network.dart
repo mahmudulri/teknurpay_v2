@@ -5,7 +5,6 @@ import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/controllers/change_status_controller.dart';
 import 'package:teknurpay/controllers/dashboard_controller.dart';
 import 'package:teknurpay/controllers/delete_sub_resellercontroller.dart';
-import 'package:teknurpay/controllers/drawer_controller.dart';
 import 'package:teknurpay/controllers/subreseller_details_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/global_controller/page_controller.dart';
@@ -31,25 +30,27 @@ class Network extends StatefulWidget {
 
 final Mypagecontroller mypagecontroller = Get.find();
 
-final subresellercontroller = Get.find<SubresellerController>();
-LanguagesController languagesController = Get.put(LanguagesController());
-final detailsController = Get.find<SubresellerDetailsController>();
+LanguagesController languagesController = Get.find<LanguagesController>();
 
-final DeleteSubResellerController deleteSubResellerController = Get.put(
-  DeleteSubResellerController(),
-);
+class _NetworkState extends State<Network> with MainTabRefresh {
+  // Fields, not global variables: those would keep the controllers of the
+  // previous login, and the list would not refresh any more.
+  final subresellercontroller = Get.find<SubresellerController>();
+  final detailsController = Get.find<SubresellerDetailsController>();
+  final commissionlistController = Get.find<CommissionGroupController>();
+  final deleteSubResellerController = Get.put(DeleteSubResellerController());
+  final changeStatusController = Get.put(ChangeStatusController());
+  final controller = Get.put(SetCommissionGroupController());
 
-final ChangeStatusController changeStatusController = Get.put(
-  ChangeStatusController(),
-);
+  @override
+  int get tabIndex => 3;
 
-final commissionlistController = Get.find<CommissionGroupController>();
+  @override
+  void onTabShownAgain() {
+    subresellercontroller.fetchSubReseller(silent: true);
+    commissionlistController.fetchGrouplist();
+  }
 
-SetCommissionGroupController controller = Get.put(
-  SetCommissionGroupController(),
-);
-
-class _NetworkState extends State<Network> {
   /// Only one tile is open at a time: every tile shows its figures from the
   /// same [detailsController], which holds one reseller.
   String? _expandedId;
@@ -94,8 +95,6 @@ class _NetworkState extends State<Network> {
   final box = GetStorage();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final dashboardController = Get.find<DashboardController>();
-  MyDrawerController drawerController = Get.put(MyDrawerController());
-
   @override
   Widget build(BuildContext context) {
     var screenHeight = MediaQuery.of(context).size.height;

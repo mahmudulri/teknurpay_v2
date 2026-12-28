@@ -1,23 +1,11 @@
-import 'dart:io';
-
 import 'package:teknurpay/widgets/custom_text.dart';
-import 'package:teknurpay/widgets/button.dart';
-import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:teknurpay/controllers/dashboard_controller.dart';
-import 'package:teknurpay/controllers/drawer_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
-import 'package:teknurpay/pages/homepages.dart';
-import 'package:teknurpay/screens/change_pin.dart';
-import 'package:teknurpay/utils/colors.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
-import 'package:teknurpay/widgets/button_one.dart';
-import 'package:teknurpay/widgets/drawer.dart';
 
 import '../global_controller/page_controller.dart';
 
@@ -31,11 +19,10 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final dashboardController = Get.find<DashboardController>();
 
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   final Mypagecontroller mypagecontroller = Get.find();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  MyDrawerController drawerController = Get.put(MyDrawerController());
   final box = GetStorage();
   @override
   void initState() {

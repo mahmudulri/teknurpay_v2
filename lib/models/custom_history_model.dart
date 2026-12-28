@@ -2,7 +2,6 @@
 //
 //     final customHistoryModel = customHistoryModelFromJson(jsonString);
 
-import 'package:meta/meta.dart';
 import 'dart:convert';
 
 CustomHistoryModel customHistoryModelFromJson(String str) =>

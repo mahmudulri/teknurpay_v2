@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -140,8 +141,6 @@ Future<void> main() async {
     },
   );
 
-  await FirebaseNotificationService.instance.initialize();
-
   runApp(
     EasyLocalization(
       supportedLocales: const [
@@ -156,6 +155,14 @@ Future<void> main() async {
       fallbackLocale: const Locale('en', 'US'),
       child: const MyApp(),
     ),
+  );
+
+  // After runApp: this waits for the user's answer about notifications and for
+  // the network, and the app must not stay blank meanwhile.
+  unawaited(
+    FirebaseNotificationService.instance.initialize().catchError((Object e) {
+      log('Notification setup failed: $e');
+    }),
   );
 }
 

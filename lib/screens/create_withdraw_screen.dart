@@ -14,7 +14,7 @@ import '../widgets/authtextfield.dart';
 class CreateWithdrawScreen extends StatelessWidget {
   CreateWithdrawScreen({super.key});
 
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
   CreateWithdrawController createWithdrawController = Get.put(
     CreateWithdrawController(),
   );

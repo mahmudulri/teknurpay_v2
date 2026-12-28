@@ -9,7 +9,7 @@ import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart';
 import '../global_controller/languages_controller.dart';
 
 /// Use this GlobalKey in your widget to wrap the part you want to capture.
-LanguagesController languageController = Get.put(LanguagesController());
+LanguagesController languageController = Get.find<LanguagesController>();
 
 Future<void> capturePng(GlobalKey captureKey) async {
   try {

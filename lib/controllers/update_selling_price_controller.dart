@@ -8,7 +8,6 @@ import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/helpers/api_client.dart' as http;
 
 import '../utils/api_endpoints.dart';
-import 'commission_group_controller.dart';
 import 'selling_price_controller.dart';
 
 class UpdateSellingPriceController extends GetxController {

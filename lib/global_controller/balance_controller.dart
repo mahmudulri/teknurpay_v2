@@ -1,7 +1,5 @@
 import 'package:get/get.dart';
 
-import '../controllers/dashboard_controller.dart';
-
 class UserBalanceController extends GetxController {
   var isLoading = false.obs;
 

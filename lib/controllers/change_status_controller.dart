@@ -1,17 +1,12 @@
 import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/helpers/api_client.dart' as http;
 import 'package:teknurpay/utils/api_endpoints.dart';
 import 'sub_reseller_controller.dart';
-
-final SubresellerController subresellerController = Get.put(
-  SubresellerController(),
-);
 
 class ChangeStatusController extends GetxController {
   final box = GetStorage();
@@ -41,7 +36,9 @@ class ChangeStatusController extends GetxController {
       if (response.statusCode == 200) {
         if (results["success"] == true) {
           isLoading.value = false;
-          subresellerController.fetchSubReseller();
+          if (Get.isRegistered<SubresellerController>()) {
+            Get.find<SubresellerController>().fetchSubReseller();
+          }
           Fluttertoast.showToast(
             msg: "Status successfully changed",
             toastLength: Toast.LENGTH_SHORT,

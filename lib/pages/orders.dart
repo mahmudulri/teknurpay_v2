@@ -9,12 +9,12 @@ import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/controllers/dashboard_controller.dart';
 import 'package:teknurpay/controllers/order_list_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
+import 'package:teknurpay/global_controller/page_controller.dart';
 import 'package:teknurpay/helpers/localtime_helper.dart';
 import 'package:teknurpay/utils/colors.dart';
 import 'package:intl/intl.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
 
-import '../controllers/drawer_controller.dart';
 import '../helpers/capture_image_helper.dart';
 import '../helpers/share_image_helper.dart';
 import '../screens/order_details_screen.dart';
@@ -26,7 +26,17 @@ class Orders extends StatefulWidget {
   State<Orders> createState() => _OrdersState();
 }
 
-class _OrdersState extends State<Orders> {
+class _OrdersState extends State<Orders> with MainTabRefresh {
+  @override
+  int get tabIndex => 2;
+
+  @override
+  void onTabShownAgain() {
+    // From the top, where the newest orders are.
+    if (scrollController.hasClients) scrollController.jumpTo(0);
+    orderlistController.fetchOrderlistdata(reset: true, silent: true);
+  }
+
   String defaultValue = "";
 
   String secondDropDown = "";
@@ -96,7 +106,6 @@ class _OrdersState extends State<Orders> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final dashboardController = Get.find<DashboardController>();
 
-  MyDrawerController drawerController = Get.put(MyDrawerController());
   @override
   void initState() {
     // TODO: implement initState
@@ -108,7 +117,7 @@ class _OrdersState extends State<Orders> {
         statusBarBrightness: Brightness.light, // For iOS
       ),
     );
-    languagesController = Get.put(LanguagesController());
+    languagesController = Get.find<LanguagesController>();
 
     orderStatus = [
       {"title": languagesController.tr("PENDING"), "value": "order_status=0"},
@@ -468,11 +477,12 @@ class _OrdersState extends State<Orders> {
                           ? Container(
                               child:
                                   orderlistController
-                                      .allorderlist
-                                      .value
-                                      .data!
-                                      .orders
-                                      .isNotEmpty
+                                          .allorderlist
+                                          .value
+                                          .data
+                                          ?.orders
+                                          .isNotEmpty ??
+                                      false
                                   ? SizedBox()
                                   : Center(
                                       child: Column(
@@ -1533,7 +1543,7 @@ class DetailsDialog extends StatelessWidget {
   String? imagelink;
   String? date;
 
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
   final box = GetStorage();
 
   final GlobalKey catpureKey = GlobalKey();

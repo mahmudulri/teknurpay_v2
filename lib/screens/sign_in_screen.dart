@@ -6,14 +6,11 @@ import 'package:flutter_inner_shadow/flutter_inner_shadow.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:teknurpay/screens/sign_up_screen.dart';
 import 'package:teknurpay/utils/colors.dart';
 import 'package:teknurpay/widgets/authtextfield.dart';
 import 'package:teknurpay/widgets/custom_text.dart';
-import 'package:teknurpay/widgets/social_button.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../controllers/dashboard_controller.dart';
 import '../controllers/sign_in_controller.dart';
 import '../global_controller/languages_controller.dart';
 import '../routes/routes.dart';
@@ -43,11 +40,9 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   final box = GetStorage();
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   final signInController = Get.find<SignInController>();
-  final dashboardController = Get.find<DashboardController>();
-
   final String phoneNumber = "+93708488200";
 
   // Future<bool> showExitPopup() async {
@@ -425,7 +420,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       SizedBox(width: 4),
                       GestureDetector(
                         onTap: () {
-                          Get.to(() => SignUpScreen());
+                          Get.toNamed(signiupcreen);
                         },
                         child: KText(
                           text: languagesController.tr("REGISTER"),

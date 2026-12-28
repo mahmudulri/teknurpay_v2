@@ -7,9 +7,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:teknurpay/controllers/drawer_controller.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
-import 'package:teknurpay/controllers/country_list_controller.dart';
 import 'package:teknurpay/controllers/custom_history_controller.dart';
 import 'package:teknurpay/controllers/custom_recharge_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
@@ -17,10 +15,9 @@ import 'package:teknurpay/global_controller/page_controller.dart';
 import 'package:teknurpay/utils/colors.dart';
 import '../controllers/company_controller.dart';
 import '../controllers/conversation_controller.dart';
-import '../controllers/dashboard_controller.dart';
 import '../controllers/recharge_config_controller.dart';
 import '../global_controller/afghan_recharge_controller.dart';
-import '../global_controller/font_controller.dart';
+import '../models/custom_history_model.dart' show Order;
 import '../widgets/button.dart';
 
 class CreditTransfer extends StatefulWidget {
@@ -33,8 +30,7 @@ class CreditTransfer extends StatefulWidget {
 class _CreditTransferState extends State<CreditTransfer> {
   final customhistoryController = Get.find<CustomHistoryController>();
 
-  final countryListController = Get.find<CountryListController>();
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
   final CurrencyController currencyController = Get.find<CurrencyController>();
 
   CustomRechargeController customRechargeController = Get.put(
@@ -42,15 +38,17 @@ class _CreditTransferState extends State<CreditTransfer> {
   );
 
   final box = GetStorage();
-  int selectedIndex = 0;
 
   final FocusNode _focusNode = FocusNode();
 
-  RxList<bool> expandedIndices = <bool>[].obs;
+  /// Only one order of the history is open at a time, known by its id: its
+  /// place in the list changes when a new order comes.
+  String? _expandedId;
+  final Map<String, ExpansibleController> _tileControllers = {};
+  bool _isLoadingMore = false;
 
   final ScrollController scrollController = ScrollController();
 
-  final dashboardController = Get.find<DashboardController>();
   final companyController = Get.find<CompanyController>();
 
   ConversationController conversationController = Get.put(
@@ -65,11 +63,29 @@ class _CreditTransferState extends State<CreditTransfer> {
 
   Future<void> refresh() async {
     await customhistoryController.fetchHistory(reset: true);
+    _loadMoreAfterLayout();
   }
 
-  void _loadMore() {
-    if (!scrollController.hasClients || customhistoryController.isLoading.value)
+  void _onTileChanged(String id, bool isExpanded) {
+    final previousId = _expandedId;
+    if (isExpanded) {
+      setState(() => _expandedId = id);
+      if (previousId != null && previousId != id) {
+        _tileControllers[previousId]?.collapse();
+      }
+    } else if (previousId == id) {
+      setState(() => _expandedId = null);
+    }
+  }
+
+  /// Infinite scroll: the next page, shortly before the end of the list.
+  Future<void> _loadMore() async {
+    if (_isLoadingMore ||
+        !mounted ||
+        !scrollController.hasClients ||
+        customhistoryController.isLoading.value) {
       return;
+    }
     final totalPages =
         customhistoryController
             .allorderlist
@@ -78,10 +94,22 @@ class _CreditTransferState extends State<CreditTransfer> {
             ?.pagination
             ?.totalPages ??
         0;
-    if (scrollController.position.extentAfter < 100 &&
-        customhistoryController.initialpage < totalPages) {
-      customhistoryController.fetchHistory(loadMore: true);
+    if (scrollController.position.extentAfter >= 100 ||
+        customhistoryController.initialpage >= totalPages) {
+      return;
     }
+
+    setState(() => _isLoadingMore = true);
+    final loaded = await customhistoryController.fetchHistory(loadMore: true);
+    if (!mounted) return;
+    setState(() => _isLoadingMore = false);
+    // After a failure the next scroll tries again.
+    if (loaded) _loadMoreAfterLayout();
+  }
+
+  /// For a page too short to fill the screen, which cannot be scrolled.
+  void _loadMoreAfterLayout() {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadMore());
   }
 
   @override
@@ -97,7 +125,7 @@ class _CreditTransferState extends State<CreditTransfer> {
 
     currencyController.fetchCurrencyList();
 
-    customhistoryController.fetchHistory(reset: true);
+    refresh();
     scrollController.addListener(_loadMore);
 
     SystemChrome.setSystemUIOverlayStyle(
@@ -121,12 +149,14 @@ class _CreditTransferState extends State<CreditTransfer> {
   void dispose() {
     customRechargeController.numberController.removeListener(_matchCompany);
     scrollController.dispose();
+    for (final tileController in _tileControllers.values) {
+      tileController.dispose();
+    }
     _focusNode.dispose();
     super.dispose();
   }
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  MyDrawerController drawerController = Get.put(MyDrawerController());
   final Mypagecontroller mypagecontroller = Get.find();
   @override
   Widget build(BuildContext context) {
@@ -677,545 +707,7 @@ class _CreditTransferState extends State<CreditTransfer> {
                     child: Center(
                       child: Padding(
                         padding: EdgeInsets.only(top: 10, left: 10, right: 10),
-                        child: Obx(() {
-                          if (expandedIndices.length !=
-                              customhistoryController.finalList.length) {
-                            expandedIndices.assignAll(
-                              List.generate(
-                                customhistoryController.finalList.length,
-                                (index) => false,
-                              ),
-                            );
-                          }
-
-                          return customhistoryController.isLoading.value ==
-                                      false &&
-                                  customhistoryController.finalList.isNotEmpty
-                              ? RefreshIndicator(
-                                  onRefresh: refresh,
-                                  child: ListView.builder(
-                                    controller: scrollController,
-                                    padding: EdgeInsets.all(0),
-                                    shrinkWrap: true,
-                                    physics:
-                                        const AlwaysScrollableScrollPhysics(
-                                          parent: BouncingScrollPhysics(),
-                                        ),
-                                    itemCount: customhistoryController
-                                        .finalList
-                                        .length,
-                                    itemBuilder: (context, index) {
-                                      final data = customhistoryController
-                                          .finalList[index];
-
-                                      return Card(
-                                        margin: EdgeInsets.only(bottom: 5),
-                                        elevation: 0,
-                                        color: Colors.white,
-                                        surfaceTintColor: Colors.transparent,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            10,
-                                          ),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            ExpansionTile(
-                                              key: Key(
-                                                index.toString(),
-                                              ), // Ensure state retention
-                                              initiallyExpanded:
-                                                  expandedIndices[index],
-                                              onExpansionChanged: (isExpanded) {
-                                                expandedIndices[index] =
-                                                    isExpanded;
-                                              },
-                                              tilePadding: EdgeInsets.symmetric(
-                                                horizontal: 10,
-                                                vertical: 5,
-                                              ),
-                                              title: Row(
-                                                children: [
-                                                  Container(
-                                                    height: 45,
-                                                    width: 45,
-                                                    decoration: BoxDecoration(
-                                                      image: DecorationImage(
-                                                        image: NetworkImage(
-                                                          data
-                                                              .bundle!
-                                                              .service!
-                                                              .company!
-                                                              .companyLogo
-                                                              .toString(),
-                                                        ),
-                                                        fit: BoxFit.fill,
-                                                      ),
-                                                      shape: BoxShape.circle,
-                                                    ),
-                                                  ),
-                                                  SizedBox(width: 8),
-                                                  Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      Text(
-                                                        data.bundle!.bundleTitle
-                                                            .toString(),
-                                                        style: TextStyle(
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          fontSize: 14,
-                                                        ),
-                                                      ),
-                                                      Text(
-                                                        data.rechargebleAccount
-                                                            .toString(),
-                                                        style: TextStyle(
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          fontSize: 12,
-                                                          color: Colors.grey,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ],
-                                              ),
-                                              trailing: expandedIndices[index]
-                                                  ? null
-                                                  : GestureDetector(
-                                                      onTap: () {
-                                                        expandedIndices[index] =
-                                                            true;
-                                                      },
-                                                      child: Row(
-                                                        mainAxisSize:
-                                                            MainAxisSize.min,
-                                                        children: [
-                                                          SizedBox(width: 5),
-                                                          FaIcon(
-                                                            FontAwesomeIcons
-                                                                .chevronDown,
-                                                            size:
-                                                                screenHeight *
-                                                                0.022,
-                                                            color: Color(
-                                                              0xff1890FF,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                              children: [
-                                                Padding(
-                                                  padding: const EdgeInsets.all(
-                                                    8.0,
-                                                  ),
-                                                  child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          Text(
-                                                            languagesController.tr(
-                                                              "TRANSFER_STATUS",
-                                                            ),
-                                                          ),
-                                                          Text(
-                                                            data.status
-                                                                        .toString() ==
-                                                                    "0"
-                                                                ? languagesController
-                                                                      .tr(
-                                                                        "PENDING",
-                                                                      )
-                                                                : data.status
-                                                                          .toString() ==
-                                                                      "1"
-                                                                ? languagesController
-                                                                      .tr(
-                                                                        "SUCCESS",
-                                                                      )
-                                                                : languagesController
-                                                                      .tr(
-                                                                        "REJECTED",
-                                                                      ),
-                                                            style: TextStyle(
-                                                              fontFamily:
-                                                                  box
-                                                                          .read(
-                                                                            "language",
-                                                                          )
-                                                                          .toString() ==
-                                                                      "Fa"
-                                                                  ? Get.find<
-                                                                          FontController
-                                                                        >()
-                                                                        .currentFont
-                                                                  : null,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      SizedBox(height: 5),
-                                                      Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          Text(
-                                                            languagesController
-                                                                .tr("AMOUNT"),
-                                                          ),
-                                                          Text(
-                                                            "${data.bundle?.amount ?? ''} ${box.read("currency_code")}",
-                                                            style: TextStyle(
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      SizedBox(height: 5),
-                                                      Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          Text(
-                                                            languagesController
-                                                                .tr("DATE"),
-                                                            style: TextStyle(
-                                                              fontFamily:
-                                                                  box
-                                                                          .read(
-                                                                            "language",
-                                                                          )
-                                                                          .toString() ==
-                                                                      "Fa"
-                                                                  ? Get.find<
-                                                                          FontController
-                                                                        >()
-                                                                        .currentFont
-                                                                  : null,
-                                                            ),
-                                                          ),
-                                                          Text(
-                                                            DateFormat(
-                                                              'yyyy-MM-dd',
-                                                            ).format(
-                                                              DateTime.parse(
-                                                                data.createdAt
-                                                                    .toString(),
-                                                              ),
-                                                            ),
-                                                            style: TextStyle(
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      SizedBox(height: 5),
-                                                      Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          Text(
-                                                            languagesController
-                                                                .tr("TIME"),
-                                                            style: TextStyle(
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                              fontFamily:
-                                                                  box
-                                                                          .read(
-                                                                            "language",
-                                                                          )
-                                                                          .toString() ==
-                                                                      "Fa"
-                                                                  ? Get.find<
-                                                                          FontController
-                                                                        >()
-                                                                        .currentFont
-                                                                  : null,
-                                                            ),
-                                                          ),
-                                                          Text(
-                                                            DateFormat(
-                                                              'hh:mm a',
-                                                            ).format(
-                                                              DateTime.parse(
-                                                                data.createdAt
-                                                                    .toString(),
-                                                              ),
-                                                            ),
-                                                            style: TextStyle(
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                )
-                              : customhistoryController.finalList.isEmpty
-                              ? SizedBox()
-                              : ListView.builder(
-                                  shrinkWrap: true,
-                                  controller: scrollController,
-                                  physics: BouncingScrollPhysics(),
-                                  itemCount:
-                                      customhistoryController.finalList.length,
-                                  itemBuilder: (context, index) {
-                                    final data = customhistoryController
-                                        .finalList[index];
-
-                                    return Card(
-                                      margin: EdgeInsets.only(bottom: 5),
-                                      elevation: 0,
-                                      color: Colors.white,
-                                      surfaceTintColor: Colors.transparent,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Column(
-                                        children: [
-                                          ExpansionTile(
-                                            key: Key(
-                                              index.toString(),
-                                            ), // Ensure state retention
-                                            initiallyExpanded:
-                                                expandedIndices[index],
-                                            onExpansionChanged: (isExpanded) {
-                                              expandedIndices[index] =
-                                                  isExpanded;
-                                            },
-                                            tilePadding: EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                              vertical: 5,
-                                            ),
-                                            title: Row(
-                                              children: [
-                                                Container(
-                                                  height: 45,
-                                                  width: 45,
-                                                  decoration: BoxDecoration(
-                                                    image: DecorationImage(
-                                                      image: NetworkImage(
-                                                        data
-                                                            .bundle!
-                                                            .service!
-                                                            .company!
-                                                            .companyLogo
-                                                            .toString(),
-                                                      ),
-                                                      fit: BoxFit.fill,
-                                                    ),
-                                                    shape: BoxShape.circle,
-                                                  ),
-                                                ),
-                                                SizedBox(width: 8),
-                                                Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      data.bundle!.bundleTitle
-                                                          .toString(),
-                                                      style: TextStyle(
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                        fontSize: 14,
-                                                      ),
-                                                    ),
-                                                    Text(
-                                                      data.rechargebleAccount
-                                                          .toString(),
-                                                      style: TextStyle(
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                        fontSize: 12,
-                                                        color: Colors.grey,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                            trailing: expandedIndices[index]
-                                                ? null
-                                                : GestureDetector(
-                                                    onTap: () {
-                                                      expandedIndices[index] =
-                                                          true;
-                                                    },
-                                                    child: Row(
-                                                      mainAxisSize:
-                                                          MainAxisSize.min,
-                                                      children: [
-                                                        SizedBox(width: 5),
-                                                        FaIcon(
-                                                          FontAwesomeIcons
-                                                              .chevronDown,
-                                                          size:
-                                                              screenHeight *
-                                                              0.022,
-                                                          color: Color(
-                                                            0xff1890FF,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                            children: [
-                                              Padding(
-                                                padding: const EdgeInsets.all(
-                                                  8.0,
-                                                ),
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .spaceBetween,
-                                                      children: [
-                                                        Text(
-                                                          languagesController.tr(
-                                                            "TRANSFER_STATUS",
-                                                          ),
-                                                        ),
-                                                        Text(
-                                                          data.status
-                                                                      .toString() ==
-                                                                  "0"
-                                                              ? languagesController
-                                                                    .tr(
-                                                                      "PENDING",
-                                                                    )
-                                                              : data.status
-                                                                        .toString() ==
-                                                                    "1"
-                                                              ? languagesController
-                                                                    .tr(
-                                                                      "SUCCESS",
-                                                                    )
-                                                              : languagesController
-                                                                    .tr(
-                                                                      "REJECTED",
-                                                                    ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    SizedBox(height: 5),
-                                                    Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .spaceBetween,
-                                                      children: [
-                                                        Text(
-                                                          languagesController
-                                                              .tr("AMOUNT"),
-                                                        ),
-                                                        Text(
-                                                          "${data.bundle?.amount ?? ''} ${box.read("currency_code")}",
-                                                          style: TextStyle(
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    SizedBox(height: 5),
-                                                    Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .spaceBetween,
-                                                      children: [
-                                                        Text(
-                                                          languagesController
-                                                              .tr("DATE"),
-                                                        ),
-                                                        Text(
-                                                          DateFormat(
-                                                            'yyyy-MM-dd',
-                                                          ).format(
-                                                            DateTime.parse(
-                                                              data.createdAt
-                                                                  .toString(),
-                                                            ),
-                                                          ),
-                                                          style: TextStyle(
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    SizedBox(height: 5),
-                                                    Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .spaceBetween,
-                                                      children: [
-                                                        Text(
-                                                          languagesController
-                                                              .tr("TIME"),
-                                                          style: TextStyle(
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                          ),
-                                                        ),
-                                                        Text(
-                                                          DateFormat(
-                                                            'hh:mm a',
-                                                          ).format(
-                                                            DateTime.parse(
-                                                              data.createdAt
-                                                                  .toString(),
-                                                            ),
-                                                          ),
-                                                          style: TextStyle(
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                );
-                        }),
+                        child: Obx(_buildHistory),
                       ),
                     ),
                   ),
@@ -1224,6 +716,158 @@ class _CreditTransferState extends State<CreditTransfer> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildHistory() {
+    final orders = customhistoryController.finalList.toList();
+
+    if (orders.isEmpty) {
+      return customhistoryController.isLoading.value
+          ? CircularProgressIndicator(color: AppColors.primaryColor)
+          : KText(
+              text: languagesController.tr("NO_DATA_FOUND"),
+              color: Colors.grey.shade700,
+            );
+    }
+
+    // The same list also while loading: another one would start at the top
+    // again, with all its orders closed.
+    return RefreshIndicator(
+      onRefresh: refresh,
+      child: ListView.builder(
+        controller: scrollController,
+        padding: EdgeInsets.zero,
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
+        itemCount: orders.length + (_isLoadingMore ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == orders.length) {
+            return Padding(
+              padding: const EdgeInsets.all(10),
+              child: Center(
+                child: CircularProgressIndicator(color: AppColors.primaryColor),
+              ),
+            );
+          }
+          return _buildOrder(orders[index]);
+        },
+      ),
+    );
+  }
+
+  Widget _buildOrder(Order data) {
+    final id = data.id.toString();
+    final company = data.bundle?.service?.company;
+    final logo = company?.companyLogo ?? '';
+    final createdAt = data.createdAt;
+
+    return Card(
+      key: ValueKey(id),
+      margin: const EdgeInsets.only(bottom: 5),
+      elevation: 0,
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      child: ExpansionTile(
+        controller: _tileControllers.putIfAbsent(id, ExpansibleController.new),
+        onExpansionChanged: (isExpanded) => _onTileChanged(id, isExpanded),
+        tilePadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        childrenPadding: const EdgeInsets.all(8),
+        title: Row(
+          children: [
+            Container(
+              height: 45,
+              width: 45,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade200,
+                image: logo.isEmpty
+                    ? null
+                    : DecorationImage(
+                        image: NetworkImage(logo),
+                        fit: BoxFit.fill,
+                      ),
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    data.bundle?.bundleTitle ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                    ),
+                  ),
+                  Text(
+                    data.rechargebleAccount ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 12,
+                      color: Colors.grey,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        // Only a picture: the tap belongs to the whole tile.
+        trailing: AnimatedRotation(
+          turns: _expandedId == id ? 0.5 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: const FaIcon(
+            FontAwesomeIcons.chevronDown,
+            size: 18,
+            color: AppColors.primaryColor,
+          ),
+        ),
+        children: [
+          _buildOrderRow(
+            "TRANSFER_STATUS",
+            languagesController.tr(switch (data.status) {
+              "0" => "PENDING",
+              "1" => "SUCCESS",
+              _ => "REJECTED",
+            }),
+          ),
+          _buildOrderRow(
+            "AMOUNT",
+            "${data.bundle?.amount ?? ''} ${box.read("currency_code") ?? ''}",
+          ),
+          _buildOrderRow(
+            "DATE",
+            createdAt == null
+                ? '-'
+                : DateFormat('yyyy-MM-dd').format(createdAt),
+          ),
+          _buildOrderRow(
+            "TIME",
+            createdAt == null ? '-' : DateFormat('hh:mm a').format(createdAt),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOrderRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2.5),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          KText(text: languagesController.tr(label), fontSize: 14),
+          KText(text: value, fontSize: 14, fontWeight: FontWeight.w500),
+        ],
       ),
     );
   }

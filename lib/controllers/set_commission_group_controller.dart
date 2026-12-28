@@ -1,17 +1,12 @@
 import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/helpers/api_client.dart' as http;
 import 'package:teknurpay/utils/api_endpoints.dart';
-import '../global_controller/page_controller.dart';
-import '../pages/network.dart';
 import 'sub_reseller_controller.dart';
-
-final subresellercontroller = Get.find<SubresellerController>();
 
 class SetCommissionGroupController extends GetxController {
   final box = GetStorage();
@@ -52,7 +47,9 @@ class SetCommissionGroupController extends GetxController {
             textColor: Colors.white,
             fontSize: 16.0,
           );
-          subresellercontroller.fetchSubReseller();
+          if (Get.isRegistered<SubresellerController>()) {
+            Get.find<SubresellerController>().fetchSubReseller();
+          }
           // Future.delayed(Duration(seconds: 1), () {
           //   final Mypagecontroller mypagecontroller = Get.find();
           //   mypagecontroller.changePage(Network(), isMainPage: false);

@@ -1,19 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inner_shadow/flutter_inner_shadow.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/controllers/bundle_controller.dart';
 import 'package:teknurpay/controllers/country_list_controller.dart';
-import 'package:teknurpay/controllers/dashboard_controller.dart';
-import 'package:teknurpay/controllers/drawer_controller.dart';
 import 'package:teknurpay/controllers/service_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/models/country_list_model.dart';
-import 'package:teknurpay/pages/homepages.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
-import 'package:teknurpay/widgets/drawer.dart';
 
 import '../global_controller/page_controller.dart';
 import '../utils/colors.dart';
@@ -27,17 +22,14 @@ class InternetPack extends StatefulWidget {
 }
 
 class _InternetPackState extends State<InternetPack> {
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
-  CountryListController countrylistController = Get.put(
-    CountryListController(),
-  );
+  CountryListController countrylistController =
+      Get.find<CountryListController>();
 
-  BundleController bundleController = Get.put(BundleController());
+  BundleController bundleController = Get.find<BundleController>();
 
-  ServiceController serviceController = Get.put(ServiceController());
-
-  MyDrawerController drawerController = Get.put(MyDrawerController());
+  ServiceController serviceController = Get.find<ServiceController>();
 
   // final countrylistController = Get.find<CountryListController>();
   final box = GetStorage();

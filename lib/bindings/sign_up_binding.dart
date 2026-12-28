@@ -1,15 +1,16 @@
 import 'package:get/get.dart';
-import '../controllers/add_sub_reseller_controller.dart';
+
 import '../controllers/country_list_controller.dart';
 import '../controllers/district_controller.dart';
 import '../controllers/province_controller.dart';
+import '../controllers/sign_up_controller.dart';
 
-class NetworkBindings implements Bindings {
+class SignUpBinding implements Bindings {
   @override
   void dependencies() {
+    Get.lazyPut<SignUpController>(() => SignUpController());
     Get.lazyPut<CountryListController>(() => CountryListController());
     Get.lazyPut<ProvinceController>(() => ProvinceController());
     Get.lazyPut<DistrictController>(() => DistrictController());
-    Get.lazyPut<AddSubResellerController>(() => AddSubResellerController());
   }
 }

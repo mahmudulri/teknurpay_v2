@@ -2,7 +2,6 @@ import 'package:get/get.dart';
 
 import '../models/branch_model.dart';
 import '../services/branch_service.dart';
-import '../services/currency_service.dart';
 
 class BranchController extends GetxController {
   var isLoading = false.obs;

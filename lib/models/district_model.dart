@@ -2,7 +2,6 @@
 //
 //     final districtModel = districtModelFromJson(jsonString);
 
-import 'package:meta/meta.dart';
 import 'dart:convert';
 
 DistrictModel districtModelFromJson(String str) =>

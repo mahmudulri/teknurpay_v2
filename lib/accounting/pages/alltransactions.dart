@@ -5,7 +5,6 @@ import '../../global_controller/languages_controller.dart';
 import '../../utils/colors.dart';
 import '../../helpers/localtime_helper.dart';
 import '../controllers/account_transaction_controller.dart';
-import '../controllers/counter_party_controller.dart';
 
 class Alltransactions extends StatefulWidget {
   Alltransactions({super.key});

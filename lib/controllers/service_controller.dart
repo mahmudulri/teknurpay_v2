@@ -4,12 +4,6 @@ import '../models/service_model.dart';
 import '../services/service_service.dart';
 
 class ServiceController extends GetxController {
-  @override
-  void onInit() {
-    fetchservices();
-    super.onInit();
-  }
-
   var isLoading = false.obs;
   List reserveDigit = [];
 

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
@@ -8,14 +7,13 @@ import 'package:teknurpay/utils/colors.dart';
 import '../controllers/dashboard_controller.dart';
 import '../global_controller/languages_controller.dart';
 import '../global_controller/page_controller.dart';
-import '../pages/homepages.dart';
 import '../widgets/bottomsheet.dart';
 import '../widgets/custom_text.dart';
 
 class FinancialScreen extends StatelessWidget {
   FinancialScreen({super.key});
 
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   final Mypagecontroller mypagecontroller = Get.find();
 

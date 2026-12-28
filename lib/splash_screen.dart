@@ -22,9 +22,7 @@ class _SplashScreenState extends State<SplashScreen> {
   final GetStorage box = GetStorage();
 
   final LanguagesController languagesController =
-      Get.isRegistered<LanguagesController>()
-      ? Get.find<LanguagesController>()
-      : Get.put(LanguagesController());
+      Get.find<LanguagesController>();
 
   Future<void> checkData() async {
     try {
@@ -74,7 +72,8 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await Future.delayed(const Duration(seconds: 2));
+      // Just long enough to see the logo.
+      await Future.delayed(const Duration(milliseconds: 700));
 
       if (!mounted) return;
 

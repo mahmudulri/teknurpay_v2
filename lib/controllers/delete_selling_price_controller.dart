@@ -10,9 +10,6 @@ import 'package:teknurpay/helpers/api_client.dart' as http;
 import '../utils/api_endpoints.dart';
 import 'selling_price_controller.dart';
 
-final SellingPriceController sellingPriceController =
-    Get.put(SellingPriceController());
-
 class DeleteSellingPriceController extends GetxController {
   final box = GetStorage();
 
@@ -53,7 +50,9 @@ class DeleteSellingPriceController extends GetxController {
           );
 
           isLoading.value = false;
-          sellingPriceController.fetchpriceData();
+          if (Get.isRegistered<SellingPriceController>()) {
+            Get.find<SellingPriceController>().fetchpriceData();
+          }
         } else {
           Get.snackbar(
             "Opps !",

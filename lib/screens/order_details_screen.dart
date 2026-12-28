@@ -6,7 +6,6 @@ import 'package:get_storage/get_storage.dart';
 
 import 'package:intl/intl.dart';
 
-import '../global_controller/time_zone_controller.dart';
 import '../helpers/capture_image_helper.dart';
 
 import '../helpers/localtime_helper.dart';
@@ -49,9 +48,7 @@ class OrderDetailsScreen extends StatefulWidget {
 }
 
 class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
-  final TimeZoneController timeZoneController = Get.put(TimeZoneController());
-
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   final box = GetStorage();
   bool showprice = false;

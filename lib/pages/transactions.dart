@@ -10,14 +10,9 @@ import 'package:teknurpay/controllers/transaction_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/utils/colors.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
-import 'package:teknurpay/widgets/drawer.dart';
 import 'package:intl/intl.dart';
 
-import '../controllers/dashboard_controller.dart';
-import '../controllers/drawer_controller.dart';
-import '../global_controller/font_controller.dart';
 import '../global_controller/page_controller.dart';
-import '../screens/welcomescreen.dart';
 
 class Transactions extends StatefulWidget {
   Transactions({super.key});
@@ -120,11 +115,8 @@ class _TransactionsState extends State<Transactions> {
   }
 
   final transactionController = Get.find<TransactionController>();
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  final dashboardController = Get.find<DashboardController>();
-  MyDrawerController drawerController = Get.put(MyDrawerController());
-
   @override
   void initState() {
     super.initState();

@@ -2,7 +2,6 @@
 //
 //     final subResellerModel = subResellerModelFromJson(jsonString);
 
-import 'package:meta/meta.dart';
 import 'dart:convert';
 
 SubResellerModel subResellerModelFromJson(String str) =>

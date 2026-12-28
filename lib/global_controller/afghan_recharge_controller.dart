@@ -35,19 +35,14 @@ class AfghanRechargeController extends GetxController {
   void onInit() {
     super.onInit();
 
-    /// 1️⃣ Ensure config API is called
-    if (configController.allsettings.value.data == null) {
-      configController.fetchrechargeConfig();
-    }
-
-    /// 2️⃣ Currency rate load listener
+    /// 1️⃣ Currency rate load listener
     ever(currencyController.isLoading, (loading) {
       if (loading == false) {
         _prepareRates();
       }
     });
 
-    /// 3️⃣ Config load listener (🔥 THIS WAS MISSING)
+    /// 2️⃣ Config load listener (🔥 THIS WAS MISSING)
     ever(configController.isLoading, (loading) {
       if (loading == false) {
         calculateBuyingAndSelling();

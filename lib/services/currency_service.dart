@@ -4,7 +4,6 @@ import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/helpers/api_client.dart' as http;
 
 import '../helpers/api_headers.dart';
-import '../models/country_list_model.dart';
 import '../models/currency_model.dart';
 import '../utils/api_endpoints.dart';
 

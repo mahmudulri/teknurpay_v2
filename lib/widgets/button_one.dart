@@ -57,7 +57,7 @@ class CreditButton extends StatelessWidget {
   String? buttonName;
   Color? mycolor;
   VoidCallback? onpressed;
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
   @override
   Widget build(BuildContext context) {
     var screenHeight = MediaQuery.of(context).size.height;

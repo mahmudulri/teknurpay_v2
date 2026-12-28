@@ -7,7 +7,7 @@ import '../global_controller/account_guard.dart';
 import '../global_controller/fcm_device_token_controller.dart';
 import '../global_controller/page_controller.dart';
 import '../quick_recharge/qr_store.dart';
-import '../screens/sign_in_screen.dart';
+import '../routes/routes.dart';
 
 /// Logs the user out and opens the sign in page.
 ///
@@ -43,10 +43,10 @@ Future<bool> logoutUser({bool force = false}) async {
   }
   // The next user starts on the home page.
   if (Get.isRegistered<Mypagecontroller>()) {
-    Get.find<Mypagecontroller>().goToMainPageByIndex(0);
+    Get.find<Mypagecontroller>().reset();
   }
 
-  Get.offAll(() => SignInScreen());
+  Get.offAllNamed(signinscreen);
   AccountGuard.to.unblock();
   return true;
 }

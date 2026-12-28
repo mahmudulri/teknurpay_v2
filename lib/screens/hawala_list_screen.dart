@@ -3,7 +3,6 @@ import 'package:teknurpay/widgets/custom_text.dart';
 import 'package:teknurpay/widgets/button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -14,8 +13,7 @@ import '../global_controller/languages_controller.dart';
 import '../global_controller/page_controller.dart';
 import '../helpers/capture_image_helper.dart';
 import '../helpers/share_image_helper.dart';
-import '../pages/homepages.dart';
-import '../pages/transaction_type.dart';
+import '../models/branch_model.dart';
 import '../utils/colors.dart';
 import '../widgets/bottomsheet.dart';
 import 'create_hawala_screen.dart';
@@ -34,7 +32,7 @@ class _HawalaListScreenState extends State<HawalaListScreen> {
 
   final Mypagecontroller mypagecontroller = Get.find();
 
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   BranchController branchController = Get.put(BranchController());
 
@@ -602,7 +600,7 @@ class HawalaDetailsDialog extends StatelessWidget {
   String? paidbysender;
   String? paidbyreceiver;
 
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   final box = GetStorage();
   BranchController branchController = Get.put(BranchController());
@@ -610,6 +608,15 @@ class HawalaDetailsDialog extends StatelessWidget {
   CancelHawalaController cancelHawalaController = Get.put(
     CancelHawalaController(),
   );
+
+  /// Null while the branches are loading, or when this one is not in the list
+  /// (any more).
+  Hawalabranch? get _branch => branchController
+      .allbranch
+      .value
+      .data
+      ?.hawalabranches
+      ?.firstWhereOrNull((item) => item.id.toString() == branchID.toString());
 
   RxBool isopen = true.obs;
 
@@ -783,93 +790,65 @@ class HawalaDetailsDialog extends StatelessWidget {
                           ),
                           child: Padding(
                             padding: EdgeInsets.all(12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Branch Name
-                                _buildInfoRow(
-                                  label: languagesController.tr("BRANCH"),
-                                  value: branchController
-                                      .allbranch
-                                      .value
-                                      .data!
-                                      .hawalabranches!
-                                      .firstWhere(
-                                        (item) =>
-                                            item.id.toString() ==
-                                            branchID.toString(),
-                                      )
-                                      .name
-                                      .toString(),
-                                  fontFamily: fontFamily,
-                                  compact: true,
-                                ),
+                            child: Obx(
+                              () => Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // Branch Name
+                                  _buildInfoRow(
+                                    label: languagesController.tr("BRANCH"),
+                                    value: _branch?.name ?? "-",
+                                    fontFamily: fontFamily,
+                                    compact: true,
+                                  ),
 
-                                SizedBox(height: 5),
+                                  SizedBox(height: 5),
 
-                                // Address
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      flex: 2,
-                                      child: Text(
-                                        languagesController.tr("ADDRESS"),
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: Colors.grey.shade700,
-                                          fontFamily: fontFamily,
+                                  // Address
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        flex: 2,
+                                        child: Text(
+                                          languagesController.tr("ADDRESS"),
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            color: Colors.grey.shade700,
+                                            fontFamily: fontFamily,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    SizedBox(width: 12),
-                                    Expanded(
-                                      flex: 3,
-                                      child: Text(
-                                        branchController
-                                            .allbranch
-                                            .value
-                                            .data!
-                                            .hawalabranches!
-                                            .firstWhere(
-                                              (item) =>
-                                                  item.id.toString() ==
-                                                  branchID.toString(),
-                                            )
-                                            .address
-                                            .toString(),
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: Colors.black87,
-                                          fontWeight: FontWeight.w500,
+                                      SizedBox(width: 12),
+                                      Expanded(
+                                        flex: 3,
+                                        child: Text(
+                                          _branch?.address ?? "-",
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            color: Colors.black87,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                          textAlign: TextAlign.end,
                                         ),
-                                        textAlign: TextAlign.end,
                                       ),
+                                    ],
+                                  ),
+
+                                  SizedBox(height: 5),
+
+                                  // Phone Number
+                                  _buildInfoRow(
+                                    label: languagesController.tr(
+                                      "PHONE_NUMBER",
                                     ),
-                                  ],
-                                ),
-
-                                SizedBox(height: 5),
-
-                                // Phone Number
-                                _buildInfoRow(
-                                  label: languagesController.tr("PHONE_NUMBER"),
-                                  value: branchController
-                                      .allbranch
-                                      .value
-                                      .data!
-                                      .hawalabranches!
-                                      .firstWhere(
-                                        (item) =>
-                                            item.id.toString() ==
-                                            branchID.toString(),
-                                      )
-                                      .phoneNumber
-                                      .toString(),
-                                  fontFamily: fontFamily,
-                                  compact: true,
-                                ),
-                              ],
+                                    value: _branch?.phoneNumber ?? "-",
+                                    fontFamily: fontFamily,
+                                    compact: true,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),

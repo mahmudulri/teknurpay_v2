@@ -1,14 +1,11 @@
 import 'dart:io';
 
 import 'package:dotted_border/dotted_border.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_inner_shadow/flutter_inner_shadow.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:teknurpay/controllers/currency_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/utils/colors.dart';
@@ -35,17 +32,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final LanguagesController languagesController =
       Get.find<LanguagesController>();
 
-  final CountryListController countryListController = Get.put(
-    CountryListController(),
-  );
+  final CountryListController countryListController =
+      Get.find<CountryListController>();
 
-  final ProvinceController provinceController = Get.put(ProvinceController());
+  final ProvinceController provinceController = Get.find<ProvinceController>();
 
-  final DistrictController districtController = Get.put(DistrictController());
+  final DistrictController districtController = Get.find<DistrictController>();
 
-  final CurrencyController currencyController = Get.put(CurrencyController());
+  final CurrencyController currencyController = Get.find<CurrencyController>();
 
-  final SignUpController signUpController = Get.put(SignUpController());
+  final SignUpController signUpController = Get.find<SignUpController>();
 
   final box = GetStorage();
 
@@ -71,9 +67,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
 
     countryListController.fetchCountryData();
-    districtController.fetchDistrict();
-    provinceController.fetchProvince();
-    currencyController.fetchCurrencyList();
+    // Provinces and districts are loaded by their controllers.
+    if (currencyController.allcurrencylist.value.data == null) {
+      currencyController.fetchCurrencyList();
+    }
   }
 
   bool get isRtl {

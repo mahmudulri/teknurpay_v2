@@ -5,7 +5,6 @@ import 'package:teknurpay/helpers/api_client.dart' as http;
 import 'package:teknurpay/helpers/api_headers.dart' show ApiHeaders;
 import 'package:teknurpay/models/district_model.dart';
 
-import '../models/country_list_model.dart';
 import '../utils/api_endpoints.dart';
 
 class DistrictApi {

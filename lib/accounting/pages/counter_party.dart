@@ -8,7 +8,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../global_controller/languages_controller.dart';
 import '../../utils/colors.dart';
-import '../controllers/accounting_currency_controller.dart';
 import '../controllers/counter_party_controller.dart';
 import '../controllers/delete_counterparty_controller.dart';
 import '../update_counterparty_screen.dart';
@@ -32,9 +31,6 @@ class _CounterPartyState extends State<CounterParty> {
   final CounterPartyController counterPartyController = Get.put(
     CounterPartyController(),
   );
-
-  final AccountingCurrencyController accountingCurrencyController =
-      Get.find<AccountingCurrencyController>();
 
   final DeleteCounterpartyController deleteCounterpartyController = Get.put(
     DeleteCounterpartyController(),

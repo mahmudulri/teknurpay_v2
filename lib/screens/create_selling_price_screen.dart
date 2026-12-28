@@ -16,8 +16,6 @@ import '../global_controller/page_controller.dart';
 import '../models/service_category_model.dart';
 import '../widgets/authtextfield.dart';
 import '../widgets/bottomsheet.dart';
-import '../widgets/button_one.dart';
-import 'selling_price_screen.dart';
 
 class CreateSellingPriceScreen extends StatefulWidget {
   const CreateSellingPriceScreen({super.key});
@@ -28,7 +26,7 @@ class CreateSellingPriceScreen extends StatefulWidget {
 }
 
 class _CreateSellingPriceScreenState extends State<CreateSellingPriceScreen> {
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   final categorisListController = Get.find<CategorisListController>();
   List commissiontype = [];
@@ -45,6 +43,10 @@ class _CreateSellingPriceScreenState extends State<CreateSellingPriceScreen> {
       ),
     );
 
+    // Usually loaded already by the selling price page.
+    final services = Get.put(OnlyServiceController());
+    if (services.allservices.value.data == null) services.fetchservices();
+
     commissiontype = [
       {"name": languagesController.tr("PERCENTAGE"), "value": "percentage"},
       {"name": languagesController.tr("FIXED"), "value": "fixed"},
@@ -56,7 +58,7 @@ class _CreateSellingPriceScreenState extends State<CreateSellingPriceScreen> {
     var screenHeight = MediaQuery.of(context).size.height;
     var screenWidth = MediaQuery.of(context).size.width;
 
-    LanguagesController languagesController = Get.put(LanguagesController());
+    LanguagesController languagesController = Get.find<LanguagesController>();
     final Mypagecontroller mypagecontroller = Get.find();
 
     AddSellingPriceController addSellingPriceController = Get.put(

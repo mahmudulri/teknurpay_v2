@@ -1,23 +1,15 @@
-import 'package:teknurpay/pages/homepages.dart';
 import 'package:teknurpay/widgets/custom_text.dart';
 import 'package:teknurpay/widgets/button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
-import 'package:teknurpay/controllers/change_pin_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/global_controller/page_controller.dart';
-import 'package:teknurpay/screens/profile_screen.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
-import 'package:teknurpay/widgets/button_one.dart';
-import 'package:teknurpay/widgets/drawer.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../controllers/change_password_controller.dart';
-import '../global_controller/font_controller.dart';
-import 'change_balance.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   ChangePasswordScreen({super.key});
@@ -31,7 +23,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     ChangePasswordController(),
   );
 
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   final Mypagecontroller mypagecontroller = Get.find();
 
@@ -41,6 +33,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   void initState() {
     // TODO: implement initState
     super.initState();
+    // The controller outlives this page: nothing from the last time.
+    changePasswordController.currentpassController.clear();
+    changePasswordController.newpassController.clear();
+    changePasswordController.confirmpassController.clear();
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: Colors.white, // Status bar background color

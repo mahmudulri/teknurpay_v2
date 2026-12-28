@@ -8,7 +8,6 @@ import 'package:teknurpay/widgets/bottomsheet.dart';
 import 'package:lottie/lottie.dart';
 import 'package:teknurpay/controllers/bundle_controller.dart';
 import 'package:teknurpay/controllers/confirm_pin_controller.dart';
-import 'package:teknurpay/controllers/country_list_controller.dart';
 import 'package:teknurpay/controllers/service_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/global_controller/page_controller.dart';
@@ -26,7 +25,7 @@ class SocialBundles extends StatefulWidget {
 class _SocialBundlesState extends State<SocialBundles> {
   final serviceController = Get.find<ServiceController>();
   final bundleController = Get.find<BundleController>();
-  final languagesController = Get.put(LanguagesController());
+  final languagesController = Get.find<LanguagesController>();
   final confirmPinController = Get.find<ConfirmPinController>();
   final ScrollController scrollController = ScrollController();
   final box = GetStorage();
@@ -526,15 +525,13 @@ class SocialdialogBox extends StatefulWidget {
 class _SocialdialogBoxState extends State<SocialdialogBox> {
   String selectedCode = "+93";
 
-  final countrylistController = Get.find<CountryListController>();
-
   final confirmPinController = Get.find<ConfirmPinController>();
 
   final box = GetStorage();
 
   final FocusNode _focusNode = FocusNode();
 
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   @override
   void initState() {

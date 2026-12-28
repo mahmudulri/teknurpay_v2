@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:teknurpay/controllers/drawer_controller.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
 import 'package:lottie/lottie.dart';
 import 'package:teknurpay/controllers/bundle_controller.dart';
@@ -31,9 +30,8 @@ class RechargeScreen extends StatefulWidget {
 }
 
 class _RechargeScreenState extends State<RechargeScreen> {
-  final LanguagesController languagesController = Get.put(
-    LanguagesController(),
-  );
+  final LanguagesController languagesController =
+      Get.find<LanguagesController>();
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -47,8 +45,6 @@ class _RechargeScreenState extends State<RechargeScreen> {
   final ServiceController serviceController = Get.find<ServiceController>();
 
   final BundleController bundleController = Get.find<BundleController>();
-
-  final MyDrawerController drawerController = Get.put(MyDrawerController());
 
   int selectedIndex = -1;
   int duration_selectedIndex = 0;

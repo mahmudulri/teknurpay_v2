@@ -1,25 +1,16 @@
-import 'package:teknurpay/helpers/capture_image_helper.dart';
 import 'package:teknurpay/widgets/custom_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import '../controllers/categories_controller.dart';
-import '../controllers/delete_selling_price_controller.dart';
 import '../controllers/only_service_controller.dart';
 import '../controllers/selling_price_controller.dart';
 import '../controllers/transferlist_controller.dart';
 import '../global_controller/font_controller.dart';
 import '../global_controller/languages_controller.dart';
 import '../global_controller/page_controller.dart';
-import '../models/service_category_model.dart';
-import '../pages/homepages.dart';
-import '../pages/transaction_type.dart';
-import '../utils/colors.dart';
 import '../widgets/bottomsheet.dart';
 import '../widgets/button.dart';
-import 'create_selling_price_screen.dart';
 import 'create_transfer_screen.dart';
 
 class CommissionTransferScreen extends StatefulWidget {
@@ -31,7 +22,7 @@ class CommissionTransferScreen extends StatefulWidget {
 }
 
 class _CommissionTransferScreenState extends State<CommissionTransferScreen> {
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   TransferlistController transferlistController = Get.put(
     TransferlistController(),
@@ -61,8 +52,6 @@ class _CommissionTransferScreenState extends State<CommissionTransferScreen> {
     sellingPriceController.fetchpriceData();
     serviceController.fetchservices();
   }
-
-  final categorisListController = Get.find<CategorisListController>();
 
   final OnlyServiceController serviceController = Get.put(
     OnlyServiceController(),

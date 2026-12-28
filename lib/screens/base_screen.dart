@@ -1,4 +1,4 @@
-import 'dart:io'; // for exit(0)
+// for exit(0)
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -8,7 +8,6 @@ import '../global_controller/account_guard.dart';
 import '../global_controller/languages_controller.dart';
 import '../global_controller/page_controller.dart';
 import 'receipts_screen.dart';
-import 'service_screen.dart';
 
 class BaseScreen extends StatefulWidget {
   @override
@@ -16,8 +15,8 @@ class BaseScreen extends StatefulWidget {
 }
 
 class _BaseScreenState extends State<BaseScreen> {
-  final Mypagecontroller mypagecontroller = Get.put(Mypagecontroller());
-  LanguagesController languagesController = Get.put(LanguagesController());
+  final Mypagecontroller mypagecontroller = Get.find<Mypagecontroller>();
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   final List<String> namesKeys = ["HOME", "TRANSACTIONS", "ORDERS", "NETWORK"];
 
@@ -30,15 +29,58 @@ class _BaseScreenState extends State<BaseScreen> {
 
   int selectedIndex = 0;
 
+  late final List<Worker> _workers;
+
   @override
   void initState() {
     super.initState();
+
+    _workers = [
+      // Reactivated account: only the page on the screen loads right away.
+      ever(AccountGuard.to.reloads, (_) => mypagecontroller.closeHiddenTabs()),
+      // Texts and API data of the kept pages are in the old language.
+      ever(
+        languagesController.languageIso,
+        (_) => mypagecontroller.closeHiddenTabs(currentToo: true),
+      ),
+    ];
 
     mypagecontroller.setUpdateIndexCallback((index) {
       setState(() {
         selectedIndex = index;
       });
     });
+  }
+
+  @override
+  void dispose() {
+    for (final worker in _workers) {
+      worker.dispose();
+    }
+    super.dispose();
+  }
+
+  /// All the open pages, of which only the top one is shown.
+  Widget _buildPages() {
+    final mainPages = mypagecontroller.mainPages;
+    final openTabs = mypagecontroller.openTabs;
+    final top = mypagecontroller.pageStack.last;
+    final innerPages = mypagecontroller.pageStack
+        .where((page) => !mainPages.contains(page))
+        .toList();
+    final topTab = mainPages.indexOf(top);
+
+    return IndexedStack(
+      index: topTab >= 0 ? topTab : mainPages.length + innerPages.length - 1,
+      children: [
+        for (var i = 0; i < mainPages.length; i++)
+          openTabs.contains(i)
+              ? _StackedPage(isVisible: i == topTab, child: mainPages[i])
+              : const SizedBox.shrink(),
+        for (final page in innerPages)
+          _StackedPage(isVisible: identical(page, top), child: page),
+      ],
+    );
   }
 
   // Future<bool> handleBackPressed() async {
@@ -73,10 +115,7 @@ class _BaseScreenState extends State<BaseScreen> {
           // A new key builds the pages anew, see AccountGuard.
           body: KeyedSubtree(
             key: ValueKey(AccountGuard.to.reloads.value),
-            child: IndexedStack(
-              index: mypagecontroller.pageStack.length - 1,
-              children: mypagecontroller.pageStack.toList(),
-            ),
+            child: _buildPages(),
           ),
           floatingActionButton: SizedBox(
             width: 60,
@@ -174,6 +213,32 @@ class _BaseScreenState extends State<BaseScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A page of the stack. While hidden it keeps its state but does no work: its
+/// animations stop and it is not rebuilt when the keyboard opens.
+class _StackedPage extends StatefulWidget {
+  final bool isVisible;
+  final Widget child;
+
+  const _StackedPage({required this.isVisible, required this.child});
+
+  @override
+  State<_StackedPage> createState() => _StackedPageState();
+}
+
+class _StackedPageState extends State<_StackedPage> {
+  MediaQueryData? _mediaQuery;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = MediaQuery.of(context);
+    if (widget.isVisible || _mediaQuery == null) _mediaQuery = current;
+    return MediaQuery(
+      data: _mediaQuery!,
+      child: TickerMode(enabled: widget.isVisible, child: widget.child),
     );
   }
 }

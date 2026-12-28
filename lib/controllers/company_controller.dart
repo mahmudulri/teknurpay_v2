@@ -1,8 +1,26 @@
 import 'package:get/get.dart';
+import '../global_controller/languages_controller.dart';
 import '../models/companies_model.dart';
 import '../services/company_service.dart';
 
 class CompanyController extends GetxController {
+  Worker? _langWorker;
+
+  @override
+  void onInit() {
+    super.onInit();
+    // Company names come in the selected language: reload what was loaded.
+    _langWorker = reloadOnLanguageChange(() {
+      if (allcompanies.value.data != null) fetchCompany();
+    });
+  }
+
+  @override
+  void onClose() {
+    _langWorker?.dispose();
+    super.onClose();
+  }
+
   var isLoading = false.obs;
   var allcompanies = CompaniesModel().obs;
 

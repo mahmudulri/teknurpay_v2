@@ -3,12 +3,6 @@ import '../models/currency_model.dart';
 import '../services/currency_service.dart';
 
 class CurrencyController extends GetxController {
-  @override
-  void onInit() {
-    fetchCurrencyList();
-    super.onInit();
-  }
-
   var isLoading = false.obs;
 
   var allcurrencylist = CurrencyModel().obs;

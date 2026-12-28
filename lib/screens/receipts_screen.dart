@@ -2,14 +2,10 @@ import 'package:teknurpay/utils/colors.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:teknurpay/controllers/dashboard_controller.dart';
-import 'package:teknurpay/controllers/drawer_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/global_controller/page_controller.dart';
-import 'package:teknurpay/screens/add_new_user.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
 import '../controllers/payments_controller.dart';
 import '../global_controller/font_controller.dart';
@@ -25,7 +21,7 @@ class ReceiptsScreen extends StatefulWidget {
 
 final Mypagecontroller mypagecontroller = Get.find();
 
-LanguagesController languagesController = Get.put(LanguagesController());
+LanguagesController languagesController = Get.find<LanguagesController>();
 
 class _ReceiptsScreenState extends State<ReceiptsScreen> {
   List orderStatus = [];
@@ -47,10 +43,7 @@ class _ReceiptsScreenState extends State<ReceiptsScreen> {
 
   final box = GetStorage();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  final dashboardController = Get.find<DashboardController>();
-  MyDrawerController drawerController = Get.put(MyDrawerController());
-
-  PaymentsController paymentsController = Get.put(PaymentsController());
+  PaymentsController paymentsController = Get.find<PaymentsController>();
 
   @override
   Widget build(BuildContext context) {

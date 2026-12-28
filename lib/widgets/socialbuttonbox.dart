@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -14,7 +13,7 @@ Future<void> _launchUrl(String url) async {
   }
 }
 
-LanguagesController languagesController = Get.put(LanguagesController());
+LanguagesController languagesController = Get.find<LanguagesController>();
 
 void showSocialPopup(BuildContext context) {
   showDialog(

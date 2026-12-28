@@ -1,5 +1,3 @@
-import 'package:teknurpay/screens/sign_up_screen.dart';
-import 'package:teknurpay/widgets/bottomsheet.dart';
 import 'package:teknurpay/widgets/custom_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,7 +17,7 @@ class Welcomescreen extends StatefulWidget {
 }
 
 class _WelcomescreenState extends State<Welcomescreen> {
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   final box = GetStorage();
 
@@ -35,7 +33,7 @@ class _WelcomescreenState extends State<Welcomescreen> {
     );
   }
 
-  final Mypagecontroller mypagecontroller = Get.put(Mypagecontroller());
+  final Mypagecontroller mypagecontroller = Get.find<Mypagecontroller>();
   Future<bool> showExitPopup() async {
     if (mypagecontroller.pageStack.length > 1) {
       mypagecontroller.goBack();
@@ -157,7 +155,7 @@ class _WelcomescreenState extends State<Welcomescreen> {
                             height: 50,
                             onpressed: () {
                               // whatsapp();
-                              Get.to(() => SignUpScreen());
+                              Get.toNamed(signiupcreen);
                             },
                           ),
                         ),

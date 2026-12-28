@@ -2,7 +2,6 @@
 //
 //     final bundleModel = bundleModelFromJson(jsonString);
 
-import 'package:meta/meta.dart';
 import 'dart:convert';
 
 BundleModel bundleModelFromJson(String str) =>

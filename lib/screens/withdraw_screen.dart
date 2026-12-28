@@ -19,7 +19,7 @@ class WithdrawScreen extends StatefulWidget {
 }
 
 class _WithdrawScreenState extends State<WithdrawScreen> {
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
   final box = GetStorage();
 
   // final withdrawlistController = Get.find<WithdrawlistController>();

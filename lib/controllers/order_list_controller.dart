@@ -14,10 +14,14 @@ class OrderlistController extends GetxController {
   final allorderlist = OrderListModel().obs;
   int _request = 0;
 
-  Future<bool> fetchOrderlistdata({bool reset = false}) async {
+  /// With [silent] the list on the screen stays there until the new one comes.
+  Future<bool> fetchOrderlistdata({
+    bool reset = false,
+    bool silent = false,
+  }) async {
     final request = ++_request;
     final page = reset ? 1 : initialpage;
-    isLoading.value = true;
+    if (!silent || allorderlist.value.data == null) isLoading.value = true;
     try {
       final result = await _fetchPage(page);
       if (request != _request || result.success == false || result.data == null)

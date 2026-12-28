@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
-import '../global_controller/languages_controller.dart';
 import 'custom_text.dart';
 
 class PaymentButton extends StatelessWidget {
@@ -12,8 +10,6 @@ class PaymentButton extends StatelessWidget {
     this.onpressed,
     this.imagelink,
   });
-
-  LanguagesController languagesController = Get.put(LanguagesController());
 
   String? buttonName;
   String? imagelink;

@@ -1,7 +1,5 @@
 import 'package:get/get.dart';
-import '../models/payment_method_model.dart';
 import '../models/payment_type_model.dart';
-import '../services/payment_method_service.dart';
 import '../services/payment_type_service.dart';
 
 class PaymentTypeController extends GetxController {

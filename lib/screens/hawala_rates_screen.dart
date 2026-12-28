@@ -5,9 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
-import '../controllers/dashboard_controller.dart';
 import '../controllers/hawala_currency_controller.dart';
-import '../global_controller/font_controller.dart';
 import '../global_controller/languages_controller.dart';
 import '../global_controller/page_controller.dart';
 import '../widgets/bottomsheet.dart';
@@ -26,7 +24,7 @@ class _HawalaCurrencyScreenState extends State<HawalaCurrencyScreen> {
     HawalaCurrencyController(),
   );
 
-  LanguagesController languagesController = Get.put(LanguagesController());
+  LanguagesController languagesController = Get.find<LanguagesController>();
 
   final Mypagecontroller mypagecontroller = Get.find();
   @override
@@ -41,8 +39,6 @@ class _HawalaCurrencyScreenState extends State<HawalaCurrencyScreen> {
     );
     hawalacurrencycontroller.fetchcurrency();
   }
-
-  final dashboardController = Get.find<DashboardController>();
 
   @override
   Widget build(BuildContext context) {
