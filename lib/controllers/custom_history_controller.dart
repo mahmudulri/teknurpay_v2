@@ -2,6 +2,8 @@ import 'package:get/get.dart';
 import 'package:teknurpay/models/custom_history_model.dart';
 import 'package:teknurpay/services/custom_recharge_history_service.dart';
 
+import '../quick_recharge/qr_sync.dart';
+
 class CustomHistoryController extends GetxController {
   CustomHistoryController({Future<CustomHistoryModel> Function(int)? fetchPage})
     : _fetchPage = fetchPage ?? CustomRechargeHistoryApi().fetchcustomhistory;
@@ -25,6 +27,17 @@ class CustomHistoryController extends GetxController {
       initialpage = page;
       if (page == 1) {
         finalList.assignAll(history.data!.orders);
+        // Home widget: turn its pending recharge into Success / Rejected.
+        QrSync.fromOrders([
+          for (final order in history.data!.orders)
+            QrOrderInfo(
+              id: order.id?.toString() ?? '',
+              number: order.rechargebleAccount ?? '',
+              amount: double.tryParse(order.bundle?.amount ?? ''),
+              status: order.status ?? '',
+              createdAt: order.createdAt,
+            ),
+        ]);
       } else {
         final ids = finalList.map((order) => order.id).toSet();
         finalList.addAll(

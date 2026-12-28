@@ -1,9 +1,6 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:http/http.dart' as http;
-import '../controllers/dashboard_controller.dart';
+import 'package:teknurpay/helpers/api_client.dart' as http;
 import '../helpers/api_headers.dart';
 import '../models/transaction_model.dart';
 import '../utils/api_endpoints.dart';
@@ -62,23 +59,6 @@ class TransactionApi {
         .get(url, headers: ApiHeaders.authenticated())
         .timeout(const Duration(seconds: 30));
 
-    if (response.statusCode == 403) {
-      final decoded = json.decode(response.body);
-      final errors = decoded['errors'] ?? '';
-      final message = decoded['message'] ?? '';
-      Get.find<DashboardController>().setDeactivated(errors, message);
-      Get.snackbar(
-        errors.toString(),
-        message.toString(),
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.redAccent,
-        colorText: Colors.white,
-        margin: const EdgeInsets.all(12),
-        duration: const Duration(seconds: 1),
-        icon: const Icon(Icons.block, color: Colors.white),
-      );
-      throw Exception('Account access denied');
-    }
     if (response.statusCode != 200) {
       throw Exception('Failed to fetch transactions');
     }

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:http/http.dart' as http;
+import 'package:teknurpay/helpers/api_client.dart' as http;
 import 'package:image_picker/image_picker.dart';
 
 import '../global_controller/page_controller.dart';
@@ -125,7 +125,7 @@ class AddPaymentController extends GetxController {
         );
       }
 
-      var responseStream = await request.send();
+      var responseStream = await http.send(request);
 
       var responseBody = await http.Response.fromStream(responseStream);
 

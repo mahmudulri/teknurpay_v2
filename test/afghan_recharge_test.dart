@@ -60,30 +60,38 @@ void main() {
     }
   });
 
-  test('only explicit responses resolve the outcome', () {
-    expect(
-      AfghanRechargeSubmission.classify(http.Response('{"success":true}', 201)),
-      RechargeSubmissionResult.accepted,
-    );
-    expect(
-      AfghanRechargeSubmission.classify(
-        http.Response('{"success":false}', 422),
-      ),
-      RechargeSubmissionResult.rejected,
-    );
-    for (final status in [200, 409, 429, 500, 504]) {
+  test('server answers settle the outcome; only silence is unknown', () {
+    RechargeSubmissionResult classify(String body, int status) =>
+        AfghanRechargeSubmission.classify(http.Response(body, status));
+    expect(classify('{"success":true}', 201), RechargeSubmissionResult.accepted);
+    for (final status in [400, 401, 403, 404, 409, 422, 429]) {
       expect(
-        AfghanRechargeSubmission.classify(
-          http.Response('{"success":false}', status),
-        ),
-        RechargeSubmissionResult.unknown,
+        classify('{"message":"Invalid"}', status),
+        RechargeSubmissionResult.rejected,
       );
     }
+    expect(classify('{"success":false}', 200), RechargeSubmissionResult.rejected);
+    expect(classify('{"success":false}', 500), RechargeSubmissionResult.rejected);
+    expect(classify('{}', 200), RechargeSubmissionResult.unknown);
     expect(
-      AfghanRechargeSubmission.classify(
-        http.Response('<html>bad gateway</html>', 502),
-      ),
+      classify('{"message":"Server Error"}', 500),
       RechargeSubmissionResult.unknown,
+    );
+    expect(
+      classify('<html>bad gateway</html>', 502),
+      RechargeSubmissionResult.unknown,
+    );
+    expect(
+      AfghanRechargeSubmission.serverMessage(
+        http.Response('{"success":false,"message":"Low balance"}', 400),
+      ),
+      'Low balance',
+    );
+    expect(
+      AfghanRechargeSubmission.serverMessage(
+        http.Response('{"errors":{"amount":["Too small"]}}', 422),
+      ),
+      'Too small',
     );
   });
 
@@ -117,16 +125,14 @@ void main() {
   test('double submit sends one POST and success refreshes history', () async {
     final response = Completer<http.Response>();
     var posts = 0;
-    final storage = MemoryStorage();
     final orders = CustomHistoryController(
       fetchPage: (_) async => history([42]),
     );
     final recharge = controller(
-      storage: storage,
+      storage: MemoryStorage(),
       orders: orders,
       client: MockClient((_) {
         posts++;
-        expect(storage.values.containsKey('afghan_pending_order_123'), isTrue);
         return response.future;
       }),
     );
@@ -137,56 +143,65 @@ void main() {
     expect(posts, 1);
     response.complete(http.Response('{"success":true}', 201));
     await first;
+    expect(recharge.lastResult.value, RechargeSubmissionResult.accepted);
     expect(orders.finalList.single.id, 42);
-    expect(recharge.hasPendingOrder.value, isFalse);
     expect(recharge.amountController.text, isEmpty);
     expect(recharge.isLoading.value, isFalse);
+    expect(recharge.recentOrderMinutes('0701234567'), 0);
     recharge.onClose();
   });
 
-  test(
-    'timeout persists the lock across controller recreation and history checks',
-    () async {
-      final storage = MemoryStorage();
-      final response = Completer<http.Response>();
-      var posts = 0;
-      final recharge = controller(
-        storage: storage,
-        timeout: const Duration(milliseconds: 1),
-        client: MockClient((_) {
-          posts++;
-          return response.future;
-        }),
-      );
-      recharge.amountController.text = '30';
-      await recharge.placeOrder();
-      expect(recharge.hasPendingOrder.value, isTrue);
-      await recharge.checkPendingOrder();
-      await recharge.placeOrder();
-      expect(posts, 1);
-      final reopened = controller(
-        storage: storage,
-        client: MockClient((_) async {
-          posts++;
-          return http.Response('{"success":true}', 201);
-        }),
-      );
-      reopened.restorePendingOrder();
-      reopened.amountController.text = '30';
-      await reopened.placeOrder();
-      expect(reopened.hasPendingOrder.value, isTrue);
-      expect(posts, 1);
-      response.complete(http.Response('{"success":true}', 201));
-      recharge.onClose();
-      reopened.onClose();
-    },
-  );
-
-  test('invalid amount or failed safety storage never sends a POST', () async {
-    var posts = 0;
+  test('timeout warns but never blocks the next order', () async {
     final storage = MemoryStorage();
+    var posts = 0;
     final recharge = controller(
       storage: storage,
+      timeout: const Duration(milliseconds: 1),
+      client: MockClient((_) {
+        posts++;
+        return Completer<http.Response>().future;
+      }),
+    );
+    recharge.amountController.text = '30';
+    await recharge.placeOrder();
+    expect(recharge.lastResult.value, RechargeSubmissionResult.unknown);
+    expect(recharge.numberController.text, '0701234567');
+    expect(recharge.recentOrderMinutes(), isNotNull);
+    await recharge.placeOrder();
+    expect(posts, 2);
+    final reopened = controller(
+      storage: storage,
+      client: MockClient((_) async {
+        posts++;
+        return http.Response('{"success":true}', 201);
+      }),
+    );
+    expect(reopened.recentOrderMinutes(), isNotNull);
+    reopened.amountController.text = '30';
+    await reopened.placeOrder();
+    expect(posts, 3);
+    expect(reopened.lastResult.value, RechargeSubmissionResult.accepted);
+    recharge.onClose();
+    reopened.onClose();
+  });
+
+  test('old saved lock from a previous version is cleared', () async {
+    final storage = MemoryStorage();
+    storage.values['afghan_pending_order_123'] = {'number': '0701234567'};
+    final recharge = controller(
+      storage: storage,
+      client: MockClient((_) async => http.Response('{"success":true}', 201)),
+    );
+    recharge.amountController.text = '30';
+    await recharge.placeOrder();
+    expect(storage.values.containsKey('afghan_pending_order_123'), isFalse);
+    recharge.onClose();
+  });
+
+  test('invalid amount never sends a POST', () async {
+    var posts = 0;
+    final recharge = controller(
+      storage: MemoryStorage(),
       client: MockClient((_) async {
         posts++;
         return http.Response('{"success":true}', 201);
@@ -195,160 +210,129 @@ void main() {
     recharge.amountController.text = '29';
     await recharge.placeOrder();
     expect(posts, 0);
-    recharge.amountController.text = '30';
-    storage.failWrites = true;
-    await recharge.placeOrder();
-    expect(posts, 0);
     expect(recharge.isLoading.value, isFalse);
     recharge.onClose();
   });
 
+  test('failing duplicate-warning storage does not stop the order', () async {
+    var posts = 0;
+    final recharge = controller(
+      storage: MemoryStorage()..failWrites = true,
+      client: MockClient((_) async {
+        posts++;
+        return http.Response('{"success":true}', 201);
+      }),
+    );
+    recharge.amountController.text = '30';
+    await recharge.placeOrder();
+    expect(posts, 1);
+    expect(recharge.lastResult.value, RechargeSubmissionResult.accepted);
+    recharge.onClose();
+  });
+
   test('accepted order remains accepted when history refresh fails', () async {
-    final storage = MemoryStorage();
     final orders = CustomHistoryController(
       fetchPage: (_) async => throw Exception('offline'),
     );
     orders.finalList.add(Order(id: 9));
     final recharge = controller(
-      storage: storage,
+      storage: MemoryStorage(),
       orders: orders,
       client: MockClient((_) async => http.Response('{"success":true}', 201)),
     );
     recharge.amountController.text = '30';
     await recharge.placeOrder();
-    expect(recharge.hasPendingOrder.value, isFalse);
-    expect(recharge.pendingOrder, isNull);
+    expect(recharge.lastResult.value, RechargeSubmissionResult.accepted);
     expect(recharge.numberController.text, isEmpty);
     expect(orders.finalList.single.id, 9);
     recharge.onClose();
   });
 
-  test('explicit rejection allows a deliberate retry', () async {
+  test('rejection keeps the form, shows the server message and allows retry', () async {
     var posts = 0;
     final recharge = controller(
       storage: MemoryStorage(),
       client: MockClient((_) async {
         posts++;
-        return http.Response('{"success":false}', 422);
+        return http.Response('{"message":"Insufficient balance"}', 422);
       }),
     );
     recharge.amountController.text = '30';
     await recharge.placeOrder();
-    expect(recharge.pendingOrder, isNull);
+    expect(recharge.lastResult.value, RechargeSubmissionResult.rejected);
+    expect(recharge.serverMessage.value, 'Insufficient balance');
     expect(recharge.numberController.text, '0701234567');
+    expect(recharge.recentOrderMinutes(), isNull);
     await recharge.placeOrder();
     expect(posts, 2);
     recharge.onClose();
   });
 
-  test(
-    'a late success response confirms only the original submission',
-    () async {
-      final response = Completer<http.Response>();
-      final storage = MemoryStorage();
-      final orders = CustomHistoryController(
-        fetchPage: (_) async => history([42]),
-      );
-      final recharge = controller(
-        storage: storage,
-        orders: orders,
-        timeout: const Duration(milliseconds: 1),
-        client: MockClient((_) => response.future),
-      );
-      recharge.amountController.text = '30';
-      await recharge.placeOrder();
-      expect(recharge.hasPendingOrder.value, isTrue);
-      response.complete(http.Response('{"success":true}', 201));
-      await Future<void>.delayed(Duration.zero);
-      expect(recharge.hasPendingOrder.value, isFalse);
-      expect(recharge.pendingOrder, isNull);
-      expect(orders.finalList.single.id, 42);
-      recharge.onClose();
-    },
-  );
+  test('a late success after the user moved on only refreshes history', () async {
+    final response = Completer<http.Response>();
+    final orders = CustomHistoryController(
+      fetchPage: (_) async => history([42]),
+    );
+    final recharge = controller(
+      storage: MemoryStorage(),
+      orders: orders,
+      timeout: const Duration(milliseconds: 1),
+      client: MockClient((_) => response.future),
+    );
+    recharge.amountController.text = '30';
+    await recharge.placeOrder();
+    orders.finalList.clear();
+    recharge.numberController.text = '0799999999';
+    response.complete(http.Response('{"success":true}', 201));
+    await pumpEventQueue();
+    expect(orders.finalList.single.id, 42);
+    expect(recharge.numberController.text, '0799999999');
+    recharge.onClose();
+  });
 
-  test(
-    'an old late response cannot unlock a different pending request',
-    () async {
-      final response = Completer<http.Response>();
-      final storage = MemoryStorage();
-      final recharge = controller(
-        storage: storage,
-        timeout: const Duration(milliseconds: 1),
-        client: MockClient((_) => response.future),
-      );
-      recharge.amountController.text = '30';
-      await recharge.placeOrder();
-      await storage.write('afghan_pending_order_123', {
-        'local_id': 'different-order',
-      });
-      response.complete(http.Response('{"success":true}', 201));
-      await Future<void>.delayed(Duration.zero);
-      expect(recharge.hasPendingOrder.value, isTrue);
-      expect(recharge.pendingOrder?['local_id'], 'different-order');
-      recharge.onClose();
-    },
-  );
-
-  testWidgets(
-    'timeout polls history three times and recheck never submits again',
-    (tester) async {
-      var posts = 0;
-      var reads = 0;
-      final orders = CustomHistoryController(
-        fetchPage: (_) async {
-          reads++;
-          return history([42]);
-        },
-      );
-      final recharge = controller(
-        storage: MemoryStorage(),
-        orders: orders,
-        client: MockClient((_) async {
-          posts++;
-          throw TimeoutException('Server response unavailable');
-        }),
-      );
-      recharge.amountController.text = '30';
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: TextButton(
-                onPressed: () => recharge.confirmOrder(context),
-                child: const Text('Open'),
-              ),
+  testWidgets('timeout shows the uncertain dialog; resend shows a warning', (
+    tester,
+  ) async {
+    var posts = 0;
+    final recharge = controller(
+      storage: MemoryStorage(),
+      client: MockClient((_) async {
+        posts++;
+        throw TimeoutException('Server response unavailable');
+      }),
+    );
+    recharge.amountController.text = '30';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => recharge.confirmOrder(context),
+              child: const Text('Open'),
             ),
           ),
         ),
-      );
-      await tester.tap(find.text('Open'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('CONFIRM'));
-      await tester.pumpAndSettle();
-      expect(find.text('AFGHAN_PENDING_TITLE'), findsOneWidget);
-      expect(find.text('ORDER_SUBMISSION_FAILED'), findsNothing);
-      expect(find.text('ORDER_SUBMITTED_SUCCESSFULLY'), findsNothing);
-      expect(reads, 1);
-      await tester.pump(const Duration(seconds: 4));
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(seconds: 4));
-      await tester.pumpAndSettle();
-      expect(reads, 3);
-      await tester.pump(const Duration(seconds: 12));
-      expect(reads, 3);
-      await tester.tap(find.text('AFGHAN_CHECK_STATUS'));
-      await tester.pumpAndSettle();
-      expect(reads, 4);
-      expect(posts, 1);
-      expect(recharge.hasPendingOrder.value, isTrue);
-      await tester.tap(find.text('CLOSE'));
-      await tester.pumpAndSettle();
-      await recharge.placeOrder();
-      expect(posts, 1);
-      recharge.onClose();
-    },
-  );
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.text('RECHARGE_DUPLICATE_WARNING'), findsNothing);
+    await tester.tap(find.text('CONFIRM'));
+    await tester.pumpAndSettle();
+    expect(find.text('RECHARGE_UNCERTAIN_TITLE'), findsOneWidget);
+    expect(find.text('ORDER_SUBMITTED_SUCCESSFULLY'), findsNothing);
+    await tester.tap(find.text('CLOSE'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.text('RECHARGE_DUPLICATE_WARNING'), findsOneWidget);
+    await tester.tap(find.text('CONFIRM'));
+    await tester.pumpAndSettle();
+    expect(posts, 2);
+    await tester.tap(find.text('CLOSE'));
+    await tester.pumpAndSettle();
+    recharge.onClose();
+  });
 
   testWidgets('busy dialog ignores outside taps and system back', (
     tester,

@@ -8,6 +8,7 @@ import 'package:teknurpay/accounting/create_counterpary_screen.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/utils/colors.dart';
 import 'package:teknurpay/widgets/accountextfield.dart';
+import 'package:teknurpay/widgets/submit_lock.dart';
 
 class CreateAccountScreen2 extends StatefulWidget {
   final int officeId;
@@ -234,9 +235,8 @@ class _CreateAccountScreen2State extends State<CreateAccountScreen2> {
                   onTap: formController.isLoading.value
                       ? null
                       : formController.createAccount,
-                  child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 200),
-                    opacity: formController.isLoading.value ? 0.65 : 1,
+                  child: SubmitLock(
+                    busy: formController.isLoading.value,
                     child: Container(
                       height: 55,
                       width: screenWidth,

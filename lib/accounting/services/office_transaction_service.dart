@@ -2,7 +2,7 @@ import 'package:teknurpay/helpers/api_headers.dart';
 import 'dart:convert';
 
 import 'package:get_storage/get_storage.dart';
-import 'package:http/http.dart' as http;
+import 'package:teknurpay/helpers/api_client.dart' as http;
 
 import '../../utils/api_endpoints.dart';
 import '../models/office_withtransaction_model.dart';

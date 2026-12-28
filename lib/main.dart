@@ -10,6 +10,8 @@ import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/controllers/currency_controller.dart';
 import 'package:teknurpay/controllers/dashboard_controller.dart';
 import 'package:teknurpay/controllers/recharge_config_controller.dart';
+import 'package:teknurpay/controllers/sign_in_controller.dart';
+import 'package:teknurpay/global_controller/account_guard.dart';
 import 'package:teknurpay/global_controller/afghan_recharge_controller.dart';
 import 'package:teknurpay/global_controller/font_controller.dart';
 import 'package:teknurpay/global_controller/languages_controller.dart';
@@ -18,6 +20,8 @@ import 'package:teknurpay/global_controller/time_zone_controller.dart';
 import 'package:teknurpay/helpers/network_checker.dart';
 import 'package:teknurpay/routes/routes.dart';
 import 'package:teknurpay/services/firebase_notification_service.dart';
+import 'package:teknurpay/quick_recharge/qr_popup_app.dart';
+import 'package:teknurpay/widgets/account_blocked_overlay.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -38,6 +42,11 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   log('====================================');
 }
 
+/// Entry of the home-widget Quick Recharge popup (QuickRechargeActivity).
+/// It runs in its own engine and does not run main() below.
+@pragma('vm:entry-point')
+Future<void> quickRechargeMain() => runQuickRecharge();
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -47,6 +56,8 @@ Future<void> main() async {
 
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
+  // Before the first API call, and before the app listens to the back button.
+  Get.put(AccountGuard(), permanent: true);
   Get.put(CurrencyController(), permanent: true);
   Get.put(RechargeConfigController(), permanent: true);
   Get.put(AfghanRechargeController(), permanent: true);
@@ -55,6 +66,13 @@ Future<void> main() async {
   Get.put(DashboardController(), permanent: true);
   Get.put(Mypagecontroller(), permanent: true);
   Get.put(FontController(), permanent: true);
+  // Permanent: at logout the sign in page opens before the old page is removed,
+  // and GetX would dispose the text fields' controllers together with that page.
+  // Lazy: it needs FcmDeviceTokenController, which is registered later.
+  GetInstance().lazyPut<SignInController>(
+    () => SignInController(),
+    permanent: true,
+  );
 
   FirebaseNotificationService.instance.configure(
     refreshOrders: (Map<String, dynamic> data) async {
@@ -190,6 +208,8 @@ class _MyAppState extends State<MyApp> {
       locale: context.locale,
       initialRoute: splash,
       getPages: myroutes,
+      builder: (context, child) =>
+          AccountBlockedOverlay(child: child ?? const SizedBox.shrink()),
     );
   }
 

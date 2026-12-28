@@ -174,6 +174,7 @@ class _ChangePinScreenState extends State<ChangePinScreen> {
                       SizedBox(height: 25),
                       Obx(
                         () => DefaultButton1(
+                          isLoading: changePinController.isLoading.value,
                           height: 50,
                           width: screenWidth,
                           buttonName:

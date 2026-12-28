@@ -239,6 +239,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
                       SizedBox(height: 12),
                       Obx(
                         () => DefaultButton1(
+                          isLoading: controller.isLoading.value,
                           height: 50,
                           width: screenWidth,
                           buttonName: controller.isLoading.value == false

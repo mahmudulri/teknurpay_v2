@@ -564,34 +564,32 @@ class _CreateGroupBoxState extends State<CreateGroupBox> {
                   SizedBox(width: 10),
                   Expanded(
                     flex: 3,
-                    child: GestureDetector(
-                      onTap: () {
-                        if (addCommsionGroupController
-                                .nameController
-                                .text
-                                .isNotEmpty &&
-                            addCommsionGroupController
-                                .amountController
-                                .text
-                                .isNotEmpty &&
-                            addCommsionGroupController.commissiontype.value !=
-                                "") {
-                          addCommsionGroupController.createnow();
-                          print(" filled");
-                        } else {
-                          print("No data filled");
-                        }
-                      },
-                      child: Obx(
-                        () => DefaultButton1(
-                          width: double.maxFinite,
-                          height: 50,
-                          buttonName:
-                              addCommsionGroupController.isLoading.value ==
-                                  false
-                              ? languagesController.tr("CREATE_NOW")
-                              : languagesController.tr("PLEASE_WAIT"),
-                        ),
+                    child: Obx(
+                      () => DefaultButton1(
+                        isLoading: addCommsionGroupController.isLoading.value,
+                        width: double.maxFinite,
+                        height: 50,
+                        buttonName:
+                            addCommsionGroupController.isLoading.value == false
+                            ? languagesController.tr("CREATE_NOW")
+                            : languagesController.tr("PLEASE_WAIT"),
+                        onpressed: () {
+                          if (addCommsionGroupController
+                                  .nameController
+                                  .text
+                                  .isNotEmpty &&
+                              addCommsionGroupController
+                                  .amountController
+                                  .text
+                                  .isNotEmpty &&
+                              addCommsionGroupController.commissiontype.value !=
+                                  "") {
+                            addCommsionGroupController.createnow();
+                            print(" filled");
+                          } else {
+                            print("No data filled");
+                          }
+                        },
                       ),
                     ),
                   ),

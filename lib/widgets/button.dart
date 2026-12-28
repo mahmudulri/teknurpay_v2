@@ -6,6 +6,7 @@ import 'package:teknurpay/utils/colors.dart';
 
 import '../global_controller/font_controller.dart';
 import 'custom_text.dart';
+import 'package:teknurpay/widgets/submit_lock.dart';
 
 class DefaultButton1 extends StatelessWidget {
   final double? width; // nullable
@@ -13,47 +14,57 @@ class DefaultButton1 extends StatelessWidget {
   final String? buttonName;
   final VoidCallback? onpressed;
 
+  /// Request running: the button is gray and cannot be tapped.
+  final bool isLoading;
+
   DefaultButton1({
     this.width, // now optional
     required this.height,
     this.buttonName,
     this.onpressed,
+    this.isLoading = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onpressed,
-      child: Container(
-        width: width ?? double.infinity, // if null → full width
-        height: height,
-        decoration: BoxDecoration(
-          color: AppColors.primaryColor,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.white.withOpacity(0.3), Colors.transparent],
+    return SubmitLock(
+      busy: isLoading,
+      child: GestureDetector(
+        onTap: onpressed,
+        child: Container(
+          width: width ?? double.infinity, // if null → full width
+          height: height,
+          decoration: BoxDecoration(
+            color: AppColors.primaryColor,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withOpacity(0.3),
+                        Colors.transparent,
+                      ],
+                    ),
                   ),
-                ),
-                child: Center(
-                  child: KText(
-                    text: buttonName ?? "",
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
+                  child: Center(
+                    child: KText(
+                      text: buttonName ?? "",
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

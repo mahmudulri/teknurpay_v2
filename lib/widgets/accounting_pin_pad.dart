@@ -371,9 +371,7 @@ class AccountingPinPad {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.primaryColor,
                                   foregroundColor: Colors.white,
-                                  disabledBackgroundColor: AppColors
-                                      .primaryColor
-                                      .withOpacity(0.6),
+                                  disabledBackgroundColor: Colors.grey.shade400,
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(13),

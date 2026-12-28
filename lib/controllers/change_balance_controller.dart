@@ -6,7 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:http/http.dart' as http;
+import 'package:teknurpay/helpers/api_client.dart' as http;
 
 import '../utils/api_endpoints.dart';
 import 'sub_reseller_controller.dart';
@@ -84,6 +84,8 @@ class BalanceController extends GetxController {
       }
     } catch (e) {
       print(e.toString());
+    } finally {
+      isLoading.value = false;
     }
   }
 
@@ -149,6 +151,8 @@ class BalanceController extends GetxController {
       }
     } catch (e) {
       print(e.toString());
+    } finally {
+      isLoading.value = false;
     }
   }
 }

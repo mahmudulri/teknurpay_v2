@@ -8,7 +8,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:http/http.dart' as http;
+import 'package:teknurpay/helpers/api_client.dart' as http;
 import 'package:teknurpay/utils/api_endpoints.dart';
 import 'package:uuid/uuid.dart';
 
@@ -448,8 +448,8 @@ class FcmDeviceTokenController extends GetxController {
 
       request.body = jsonEncode(requestBody);
 
-      final http.StreamedResponse streamedResponse = await request
-          .send()
+      final http.StreamedResponse streamedResponse = await http
+          .send(request)
           .timeout(const Duration(seconds: 30));
 
       final String responseBody = await streamedResponse.stream.bytesToString();

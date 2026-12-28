@@ -885,6 +885,7 @@ class _HawalaScreenState extends State<HawalaScreen> {
                       SizedBox(height: 10),
                       Obx(
                         () => DefaultButton1(
+                          isLoading: addHawalaController.isLoading.value,
                           buttonName:
                               addHawalaController.isLoading.value == false
                               ? languagesController.tr("CONFIRM_AND_SUBMIT")

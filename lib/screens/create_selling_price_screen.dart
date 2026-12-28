@@ -351,6 +351,7 @@ class _CreateSellingPriceScreenState extends State<CreateSellingPriceScreen> {
                       SizedBox(height: 30),
                       Obx(
                         () => DefaultButton1(
+                          isLoading: addSellingPriceController.isLoading.value,
                           height: 50,
                           width: screenWidth,
                           buttonName:

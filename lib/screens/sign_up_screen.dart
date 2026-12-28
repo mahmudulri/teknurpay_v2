@@ -440,6 +440,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               /// =========================
               Obx(
                 () => DefaultButton1(
+                  isLoading: signUpController.isLoading.value,
                   buttonName: signUpController.isLoading.value
                       ? languagesController.tr("PLEASE_WAIT")
                       : languagesController.tr("REGISTER"),

@@ -2,9 +2,9 @@ import 'dart:io'; // for exit(0)
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:teknurpay/services/dashboard_service.dart';
 import 'package:teknurpay/utils/colors.dart';
 
+import '../global_controller/account_guard.dart';
 import '../global_controller/languages_controller.dart';
 import '../global_controller/page_controller.dart';
 import 'receipts_screen.dart';
@@ -70,9 +70,13 @@ class _BaseScreenState extends State<BaseScreen> {
           resizeToAvoidBottomInset: false,
           backgroundColor: Colors.white,
           extendBody: true,
-          body: IndexedStack(
-            index: mypagecontroller.pageStack.length - 1,
-            children: mypagecontroller.pageStack.toList(),
+          // A new key builds the pages anew, see AccountGuard.
+          body: KeyedSubtree(
+            key: ValueKey(AccountGuard.to.reloads.value),
+            child: IndexedStack(
+              index: mypagecontroller.pageStack.length - 1,
+              children: mypagecontroller.pageStack.toList(),
+            ),
           ),
           floatingActionButton: SizedBox(
             width: 60,
@@ -82,26 +86,10 @@ class _BaseScreenState extends State<BaseScreen> {
 
               child: FloatingActionButton(
                 onPressed: () {
-                  if (dashboardController.deactiveStatus.value
-                          .trim()
-                          .toLowerCase() ==
-                      "deactivated") {
-                    Get.snackbar(
-                      dashboardController.deactiveStatus.toString(),
-                      dashboardController.deactivateMessage.toString(),
-                      snackPosition: SnackPosition.TOP,
-                      backgroundColor: Colors.redAccent,
-                      colorText: Colors.white,
-                      margin: const EdgeInsets.all(12),
-                      duration: const Duration(seconds: 1),
-                      icon: const Icon(Icons.block, color: Colors.white),
-                    );
-                  } else {
-                    mypagecontroller.changePage(
-                      ReceiptsScreen(),
-                      isMainPage: false,
-                    );
-                  }
+                  mypagecontroller.changePage(
+                    ReceiptsScreen(),
+                    isMainPage: false,
+                  );
                 },
                 backgroundColor: AppColors.primarycolor2,
                 elevation: 6,

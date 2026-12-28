@@ -43,4 +43,5 @@ class OtherendPoints {
   final String appsetting = "app-setting";
   final String withdrawrequests = "withdraw-requests";
   final String rechargeconfig = "get-afg-custom-recharge-config";
+  final String supportcontacts = "support-contacts";
 }

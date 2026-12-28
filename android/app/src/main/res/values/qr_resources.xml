@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Quick Recharge home widget -->
+    <string name="qr_widget_description">Quick Afghan recharge from your home screen</string>
+
+    <!-- See-through window for the Quick Recharge popup (QuickRechargeActivity).
+         The popup draws its own dimmed backdrop. -->
+    <style name="QuickRechargeTheme" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+    </style>
+</resources>

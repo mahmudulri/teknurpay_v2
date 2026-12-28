@@ -1,5 +1,9 @@
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/services/dashboard_service.dart';
+
+import '../quick_recharge/qr_store.dart';
+import '../quick_recharge/qr_strings.dart';
 
 import '../global_controller/balance_controller.dart';
 import '../global_controller/languages_controller.dart';
@@ -13,8 +17,6 @@ class DashboardController extends GetxController {
   // }
 
   var isLoading = false.obs;
-  final deactiveStatus = ''.obs;
-  final deactivateMessage = ''.obs;
 
   var alldashboardData = DashboardDataModel().obs;
 
@@ -33,15 +35,35 @@ class DashboardController extends GetxController {
     super.onClose();
   }
 
+  /// Keeps the home widget's balance and texts (current language) up to
+  /// date. Never throws: the widget is optional.
+  Future<void> _syncQuickRechargeWidget() async {
+    try {
+      final balance = alldashboardData.value.data?.balance?.toString();
+      if (balance != null) {
+        final currency = GetStorage().read("currency_code")?.toString() ?? "";
+        await QrStore.setBalance(balance, currency.isEmpty ? "AFN" : currency);
+      }
+      if (Get.isRegistered<LanguagesController>()) {
+        await QrStore.saveLabels(
+          QrStrings(
+            Get.find<LanguagesController>().currentlanguage,
+          ).widgetLabels(),
+        );
+      }
+      await QrStore.refreshWidget();
+    } catch (_) {}
+  }
+
   UserBalanceController userBalanceController = Get.put(
     UserBalanceController(),
   );
-  void setDeactivated(String status, String message) {
-    deactiveStatus.value = status;
-    deactivateMessage.value = message;
-  }
 
   Future<void> fetchDashboardData() async {
+    // Signed out (logout opens a fresh home page): nothing to load.
+    final token = GetStorage().read("userToken")?.toString() ?? "";
+    if (token.isEmpty) return;
+
     try {
       isLoading.value = true;
       await DashboardApi().fetchDashboard().then((value) {
@@ -52,6 +74,7 @@ class DashboardController extends GetxController {
             .balance
             .toString();
       });
+      _syncQuickRechargeWidget();
     } catch (e) {
       print("Error: $e");
     } finally {

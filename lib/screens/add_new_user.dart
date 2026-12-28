@@ -1089,6 +1089,7 @@ class _AddNewUserState extends State<AddNewUser> {
 
                       Obx(
                         () => DefaultButton(
+                          isLoading: addSubResellerController.isLoading.value,
                           buttonName:
                               addSubResellerController.isLoading.value == false
                               ? languagesController.tr("ADD_NOW")

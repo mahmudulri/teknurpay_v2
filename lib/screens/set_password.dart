@@ -165,6 +165,7 @@ class _SetPasswordState extends State<SetPassword> {
                       SizedBox(height: 25),
                       Obx(
                         () => DefaultButton1(
+                          isLoading: passwordConttroller.isLoading.value,
                           height: 50,
                           width: screenWidth,
                           buttonName:

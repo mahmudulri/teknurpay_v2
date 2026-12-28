@@ -8,6 +8,7 @@ import 'controllers/accounting_currency_controller.dart';
 import 'controllers/counter_party_controller.dart';
 import 'controllers/create_account_controller.dart';
 import 'controllers/office_list_controller.dart';
+import 'package:teknurpay/widgets/submit_lock.dart';
 
 class CreateAccountScreen extends StatefulWidget {
   const CreateAccountScreen({super.key});
@@ -172,48 +173,51 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
               const SizedBox(height: 25),
 
               Obx(
-                () => GestureDetector(
-                  onTap: formController.isLoading.value
-                      ? null
-                      : formController.createAccount,
-                  child: Container(
-                    height: 55,
-                    width: screenWidth,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryColor,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.primarycolor2,
-                        width: 1.3,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primaryColor.withOpacity(0.28),
-                          blurRadius: 12,
-                          offset: const Offset(0, 5),
+                () => SubmitLock(
+                  busy: formController.isLoading.value,
+                  child: GestureDetector(
+                    onTap: formController.isLoading.value
+                        ? null
+                        : formController.createAccount,
+                    child: Container(
+                      height: 55,
+                      width: screenWidth,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryColor,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.primarycolor2,
+                          width: 1.3,
                         ),
-                      ],
-                    ),
-                    child: Center(
-                      child: formController.isLoading.value
-                          ? const SizedBox(
-                              height: 23,
-                              width: 23,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primaryColor.withOpacity(0.28),
+                            blurRadius: 12,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: formController.isLoading.value
+                            ? const SizedBox(
+                                height: 23,
+                                width: 23,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
+                                  ),
+                                ),
+                              )
+                            : Text(
+                                languageController.tr("CREATE_NOW"),
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 18,
                                 ),
                               ),
-                            )
-                          : Text(
-                              languageController.tr("CREATE_NOW"),
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 18,
-                              ),
-                            ),
+                      ),
                     ),
                   ),
                 ),

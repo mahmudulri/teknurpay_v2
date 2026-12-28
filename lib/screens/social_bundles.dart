@@ -88,10 +88,6 @@ class _SocialBundlesState extends State<SocialBundles> {
   }
 
   void _showBundleDialog(int index) {
-    if (confirmPinController.hasUnresolvedOrder) {
-      confirmPinController.showPendingOrder(context);
-      return;
-    }
     final data = bundleController.finalList[index];
     // ID / NUMBER selector is available only for IMO bundles.
     final String companyCode =

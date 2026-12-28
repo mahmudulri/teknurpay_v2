@@ -3,8 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:http/http.dart' as http;
-import 'package:uuid/uuid.dart';
+import 'package:teknurpay/helpers/api_client.dart' as http;
 import 'package:teknurpay/global_controller/languages_controller.dart';
 import 'package:teknurpay/utils/api_endpoints.dart';
 import '../services/afghan_recharge_submission.dart';
@@ -12,8 +11,11 @@ import 'dashboard_controller.dart';
 import '../widgets/recharge_dialog_controls.dart';
 import '../widgets/recharge_status_panel.dart';
 
-enum _RechargeState { confirm, submitting, pending, success, failure }
+enum _RechargeState { confirm, submitting, uncertain, success, failure }
 
+/// Sends a recharge order and shows its outcome. Nothing is ever blocked: an
+/// unclear result only shows a warning, and sending again to a number that
+/// got an order in the last [duplicateWindow] asks the user to check first.
 abstract class RechargeSubmissionController extends GetxController {
   RechargeSubmissionController({
     LanguagesController? translations,
@@ -21,11 +23,12 @@ abstract class RechargeSubmissionController extends GetxController {
     http.Client? client,
     String? Function()? accountId,
     this.requestTimeout = const Duration(seconds: 30),
-    this.statusCheckInterval = const Duration(seconds: 4),
   }) : languagesController = translations ?? Get.find<LanguagesController>(),
        box = storage ?? GetStorage(),
-       _client = client ?? http.Client(),
+       _client = client ?? http.GuardedClient(),
        _accountId = accountId;
+
+  static const duplicateWindow = Duration(minutes: 10);
 
   String get endpoint;
   String get pendingStoragePrefix;
@@ -65,45 +68,147 @@ abstract class RechargeSubmissionController extends GetxController {
   final http.Client _client;
   final String? Function()? _accountId;
   final Duration requestTimeout;
-  final Duration statusCheckInterval;
   final isLoading = false.obs;
   final amountError = ''.obs;
-  final hasPendingOrder = false.obs;
-  final isCheckingStatus = false.obs;
+  final lastResult = Rxn<RechargeSubmissionResult>();
+  final serverMessage = RxnString();
   final _state = _RechargeState.confirm.obs;
   final _historyFailed = false.obs;
+  Map<String, dynamic>? _lastDetails;
   bool _dialogOpen = false;
   bool _closed = false;
-  Timer? _statusTimer;
-  int _checksRemaining = 0;
-  int _pollGeneration = 0;
+  int _submissionId = 0;
 
-  // Scope persisted locks to the signed-in account, not to a screen instance.
-  String? get _pendingKey {
-    final id = _accountId != null
-        ? _accountId()
-        : Get.find<DashboardController>()
-              .alldashboardData
-              .value
-              .data
-              ?.userInfo
-              ?.id;
-    return id == null ? null : '${pendingStoragePrefix}_$id';
+  String? get _userId {
+    if (_accountId != null) return _accountId();
+    if (!Get.isRegistered<DashboardController>()) return null;
+    return Get.find<DashboardController>()
+        .alldashboardData
+        .value
+        .data
+        ?.userInfo
+        ?.id
+        ?.toString();
   }
 
-  Map<String, dynamic>? get pendingOrder {
-    final key = _pendingKey;
-    final value = key == null ? null : box.read(key);
-    return value is Map ? Map<String, dynamic>.from(value) : null;
+  String? get _recentKey {
+    final id = _userId;
+    return id == null ? null : '${pendingStoragePrefix}_recent_$id';
   }
 
-  void restorePendingOrder() {
-    hasPendingOrder.value = pendingOrder != null;
-    if (hasPendingOrder.value &&
-        !isCheckingStatus.value &&
-        _statusTimer == null) {
-      _startPendingChecks();
+  /// Number → send time (ms) of orders sent within [duplicateWindow].
+  Map<String, int> _recentOrders() {
+    final key = _recentKey;
+    final raw = key == null ? null : box.read(key);
+    if (raw is! Map) return {};
+    final cutoff = DateTime.now()
+        .subtract(duplicateWindow)
+        .millisecondsSinceEpoch;
+    return {
+      for (final entry in raw.entries)
+        if (entry.value is int && (entry.value as int) > cutoff)
+          '${entry.key}': entry.value as int,
+    };
+  }
+
+  Future<void> _saveRecent(Map<String, int> orders) async {
+    final key = _recentKey;
+    if (key == null) return;
+    try {
+      await box.write(key, orders);
+    } catch (_) {
+      // The duplicate warning is a convenience; never fail an order over it.
     }
+  }
+
+  Future<void> _rememberOrder(String number) async {
+    final orders = _recentOrders();
+    orders[number] = DateTime.now().millisecondsSinceEpoch;
+    await _saveRecent(orders);
+  }
+
+  Future<void> _forgetOrder(String number) async {
+    final orders = _recentOrders();
+    if (orders.remove(number) != null) await _saveRecent(orders);
+  }
+
+  /// Minutes since an order was last sent to [number] (current number field
+  /// when omitted), or null if none within [duplicateWindow].
+  int? recentOrderMinutes([String? number]) {
+    final sentAt = _recentOrders()[number ?? numberController.text.trim()];
+    if (sentAt == null) return null;
+    return DateTime.now()
+        .difference(DateTime.fromMillisecondsSinceEpoch(sentAt))
+        .inMinutes;
+  }
+
+  String duplicateWarning(int minutes) => languagesController
+      .tr('RECHARGE_DUPLICATE_WARNING')
+      .replaceAll('{m}', '${minutes < 1 ? 1 : minutes}');
+
+  /// Removes the blocking lock older app versions saved on this device.
+  void _clearLegacyLock() {
+    final id = _userId;
+    if (id != null) unawaited(box.remove('${pendingStoragePrefix}_$id'));
+  }
+
+  Widget _duplicateNotice(int minutes) => Container(
+    width: double.infinity,
+    margin: const EdgeInsets.only(top: 12),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: const Color(0xffFFF7E6),
+      border: Border.all(color: const Color(0xffF5C26B)),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(
+          Icons.warning_amber_rounded,
+          color: Color(0xffD97706),
+          size: 20,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            duplicateWarning(minutes),
+            style: const TextStyle(fontSize: 13, color: Color(0xff92400E)),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  /// For flows without a confirm step (bundles): asks before sending again to
+  /// a number that recently got an order. Returns true to go ahead.
+  Future<bool> confirmDuplicate(BuildContext context) async {
+    final minutes = recentOrderMinutes();
+    if (minutes == null) return true;
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: RechargeDialogHeading(
+          title: languagesController.tr('RECHARGE_DUPLICATE_TITLE'),
+        ),
+        content: _duplicateNotice(minutes),
+        actions: [
+          SizedBox(
+            width: 440,
+            child: RechargeDialogActions(
+              onConfirm: () => Navigator.of(dialogContext).pop(true),
+              confirmLabel: languagesController.tr('CONFIRM'),
+              cancelLabel: languagesController.tr('CANCEL'),
+              onCancel: () => Navigator.of(dialogContext).pop(false),
+            ),
+          ),
+        ],
+      ),
+    );
+    return proceed == true;
   }
 
   bool validateAmount() {
@@ -114,15 +219,23 @@ abstract class RechargeSubmissionController extends GetxController {
     return valid;
   }
 
+  /// Confirm → send → result, all in one dialog.
   Future<void> confirmOrder(BuildContext context) async {
     if (_dialogOpen || isLoading.value) return;
-    restorePendingOrder();
-    if (!hasPendingOrder.value && !validateAmount()) return;
-    if (!hasPendingOrder.value && numberController.text.trim().isEmpty) return;
-    _state.value = hasPendingOrder.value
-        ? _RechargeState.pending
-        : _RechargeState.confirm;
+    if (!validateAmount()) return;
+    if (numberController.text.trim().isEmpty) return;
+    _state.value = _RechargeState.confirm;
     _historyFailed.value = false;
+    await _openDialog(context, recentMinutes: recentOrderMinutes());
+  }
+
+  /// Shows the outcome of the last [submitOrder].
+  Future<void> showResultDialog(BuildContext context) async {
+    if (_dialogOpen) return;
+    await _openDialog(context);
+  }
+
+  Future<void> _openDialog(BuildContext context, {int? recentMinutes}) async {
     _dialogOpen = true;
     try {
       await showDialog<void>(
@@ -131,11 +244,10 @@ abstract class RechargeSubmissionController extends GetxController {
         builder: (dialogContext) => Obx(() {
           final state = _state.value;
           final busy = isLoading.value;
-          final pending = pendingOrder;
           final statusPanel = busy || state == _RechargeState.success;
           final title = switch (state) {
             _RechargeState.submitting => 'AFGHAN_PROCESSING',
-            _RechargeState.pending => 'AFGHAN_PENDING_TITLE',
+            _RechargeState.uncertain => 'RECHARGE_UNCERTAIN_TITLE',
             _RechargeState.success => 'SUCCESS',
             _RechargeState.failure => 'FAILED',
             _RechargeState.confirm => 'ARE_YOU_SURE_TO_TRANSFER',
@@ -169,33 +281,20 @@ abstract class RechargeSubmissionController extends GetxController {
                         title: languagesController.tr('AFGHAN_PROCESSING'),
                         message: languagesController.tr('AFGHAN_PLEASE_WAIT'),
                       ),
-                    ] else if (state == _RechargeState.pending) ...[
+                    ] else if (state == _RechargeState.uncertain) ...[
                       const Icon(
-                        Icons.schedule_rounded,
+                        Icons.help_outline_rounded,
                         size: 48,
-                        color: Colors.blueGrey,
+                        color: Color(0xffD97706),
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        languagesController.tr('AFGHAN_PENDING_MESSAGE'),
+                        languagesController.tr('RECHARGE_UNCERTAIN_MESSAGE'),
                         textAlign: TextAlign.center,
                       ),
-                      if (isCheckingStatus.value) ...[
+                      if (_lastDetails != null) ...[
                         const SizedBox(height: 12),
-                        const LinearProgressIndicator(),
-                        const SizedBox(height: 8),
-                        Text(
-                          languagesController.tr('AFGHAN_CHECKING'),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                      if (pending != null) ...[
-                        const SizedBox(height: 12),
-                        buildOrderSummary(record: pending),
-                        SelectableText(
-                          '${pending["created_at"]}',
-                          textAlign: TextAlign.center,
-                        ),
+                        buildOrderSummary(record: _lastDetails),
                       ],
                     ] else if (state == _RechargeState.success) ...[
                       RechargeStatusPanel(
@@ -209,12 +308,17 @@ abstract class RechargeSubmissionController extends GetxController {
                       ),
                     ] else if (state == _RechargeState.failure)
                       Text(
-                        languagesController.tr('ORDER_SUBMISSION_FAILED'),
+                        serverMessage.value ??
+                            languagesController.tr('ORDER_SUBMISSION_FAILED'),
                         textAlign: TextAlign.center,
                       )
-                    else
+                    else ...[
                       buildOrderSummary(),
-                    if (_historyFailed.value) ...[
+                      if (recentMinutes != null)
+                        _duplicateNotice(recentMinutes),
+                    ],
+                    if (_historyFailed.value &&
+                        state == _RechargeState.success) ...[
                       const SizedBox(height: 12),
                       Text(
                         languagesController.tr('AFGHAN_HISTORY_FAILED'),
@@ -238,22 +342,6 @@ abstract class RechargeSubmissionController extends GetxController {
                             onCancel: () => Navigator.of(dialogContext).pop(),
                           ),
                         ),
-                      if (state == _RechargeState.pending) ...[
-                        FilledButton(
-                          onPressed: isCheckingStatus.value
-                              ? null
-                              : checkPendingOrder,
-                          child: Text(
-                            languagesController.tr('AFGHAN_CHECK_STATUS'),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () => _confirmResolved(dialogContext),
-                          child: Text(
-                            languagesController.tr('AFGHAN_VERIFIED'),
-                          ),
-                        ),
-                      ],
                       if (_historyFailed.value &&
                           state == _RechargeState.success)
                         TextButton(
@@ -295,33 +383,23 @@ abstract class RechargeSubmissionController extends GetxController {
   }
 
   Future<void> submitOrder() async {
-    if (isLoading.value || pendingOrder != null || !validateAmount()) return;
+    if (isLoading.value || !validateAmount()) return;
     final number = numberController.text.trim();
     if (number.isEmpty) return;
-    final key = _pendingKey;
-    if (key == null) {
-      _state.value = _RechargeState.failure;
-      return;
-    }
     final body = requestBody;
+    final details = pendingDetails;
+    final submission = ++_submissionId;
     isLoading.value = true;
     submissionAccepted.value = false;
+    lastResult.value = null;
+    serverMessage.value = null;
+    _lastDetails = details;
+    _historyFailed.value = false;
     _state.value = _RechargeState.submitting;
-    final localId = const Uuid().v4();
-    RechargeSubmissionResult result;
-    try {
-      // Persist BEFORE sending: leaving or restarting the app cannot silently retry.
-      await box.write(key, {
-        ...pendingDetails,
-        'created_at': DateTime.now().toUtc().toIso8601String(),
-        'local_id': localId,
-      });
-    } catch (_) {
-      _state.value = _RechargeState.failure;
-      isLoading.value = false;
-      return; // No request was sent if the safety record could not be saved.
-    }
-    hasPendingOrder.value = true;
+    _clearLegacyLock();
+    await _rememberOrder(number);
+    var result = RechargeSubmissionResult.unknown;
+    String? message;
     try {
       var timedOut = false;
       final request = _client.post(
@@ -334,25 +412,11 @@ abstract class RechargeSubmissionController extends GetxController {
           'Content-Type': 'application/json',
         },
       );
-      // If the original POST eventually replies, it can confirm this exact
-      // submission. Never infer confirmation from a similar history row.
+      // A reply that arrives after the timeout still settles the outcome.
       unawaited(
         request.then<void>((response) async {
           if (!timedOut || _closed) return;
-          final record = box.read(key);
-          if (record is! Map || record['local_id'] != localId) return;
-          final lateResult = AfghanRechargeSubmission.classify(response);
-          if (lateResult != RechargeSubmissionResult.unknown) {
-            try {
-              await _applyResult(lateResult, key);
-            } catch (_) {
-              // Keep the persisted safety lock if local reconciliation fails.
-              if (!_closed) {
-                _state.value = _RechargeState.pending;
-                restorePendingOrder();
-              }
-            }
-          }
+          await _onLateResponse(response, submission, number);
         }, onError: (Object _, StackTrace __) {}),
       );
       final response = await request.timeout(
@@ -363,129 +427,93 @@ abstract class RechargeSubmissionController extends GetxController {
         },
       );
       result = AfghanRechargeSubmission.classify(response);
+      message = AfghanRechargeSubmission.serverMessage(response);
     } catch (_) {
       result = RechargeSubmissionResult.unknown;
     }
     try {
-      await _applyResult(result, key);
-    } catch (_) {
-      _state.value = _RechargeState.pending;
-      restorePendingOrder();
+      await _applyResult(result, message, number, details);
     } finally {
       isLoading.value = false;
     }
   }
 
-  Future<void> _applyResult(RechargeSubmissionResult result, String key) async {
+  Future<void> _applyResult(
+    RechargeSubmissionResult result,
+    String? message,
+    String number,
+    Map<String, dynamic> details,
+  ) async {
     if (_closed) return;
+    lastResult.value = result;
     switch (result) {
       case RechargeSubmissionResult.accepted:
-        _stopPendingChecks();
-        final details = box.read(key);
-        confirmedOrderDetails = details is Map
-            ? Map<String, dynamic>.from(details)
-            : null;
-        await box.remove(key);
-        if (_closed) return;
-        hasPendingOrder.value = false;
+        confirmedOrderDetails = details;
         submissionAccepted.value = true;
         onOrderAccepted();
         if (Get.isRegistered<DashboardController>()) {
           Get.find<DashboardController>().fetchDashboardData();
         }
         await _refreshHistory();
+        if (_closed) return;
         _state.value = _RechargeState.success;
         break;
       case RechargeSubmissionResult.rejected:
-        _stopPendingChecks();
-        await box.remove(key);
+        // The server said no: no duplicate risk, so drop the warning.
+        await _forgetOrder(number);
         if (_closed) return;
-        hasPendingOrder.value = false;
         submissionAccepted.value = false;
+        serverMessage.value = message;
         onOrderRejected();
         _state.value = _RechargeState.failure;
         break;
       case RechargeSubmissionResult.unknown:
-        _state.value = _RechargeState.pending;
-        _startPendingChecks();
+        _state.value = _RechargeState.uncertain;
+        unawaited(_refreshHistory());
         break;
     }
   }
 
-  Future<void> _refreshHistory() async {
-    _historyFailed.value = !await refreshOrderHistory();
-  }
-
-  Future<void> checkPendingOrder() async {
-    if (_closed || isCheckingStatus.value || !hasPendingOrder.value) return;
-    isCheckingStatus.value = true;
-    try {
+  Future<void> _onLateResponse(
+    http.Response response,
+    int submission,
+    String number,
+  ) async {
+    final result = AfghanRechargeSubmission.classify(response);
+    if (result == RechargeSubmissionResult.unknown) return;
+    final stillShowing =
+        submission == _submissionId &&
+        !isLoading.value &&
+        _state.value == _RechargeState.uncertain &&
+        _dialogOpen;
+    if (stillShowing) {
+      await _applyResult(
+        result,
+        AfghanRechargeSubmission.serverMessage(response),
+        number,
+        _lastDetails ?? const {},
+      );
+      return;
+    }
+    // The user has moved on: don't touch the form, only sync lists/warnings.
+    if (result == RechargeSubmissionResult.rejected) {
+      await _forgetOrder(number);
+    } else {
+      if (Get.isRegistered<DashboardController>()) {
+        Get.find<DashboardController>().fetchDashboardData();
+      }
       await _refreshHistory();
-    } finally {
-      isCheckingStatus.value = false;
     }
   }
 
-  void _startPendingChecks() {
-    _stopPendingChecks();
-    _checksRemaining = 3;
-    unawaited(_runPendingCheck(_pollGeneration));
-  }
-
-  Future<void> _runPendingCheck(int generation) async {
-    if (_closed || !hasPendingOrder.value || generation != _pollGeneration)
-      return;
-    await checkPendingOrder();
-    if (_closed ||
-        !hasPendingOrder.value ||
-        generation != _pollGeneration ||
-        --_checksRemaining <= 0)
-      return;
-    _statusTimer = Timer(statusCheckInterval, () {
-      _statusTimer = null;
-      unawaited(_runPendingCheck(generation));
-    });
-  }
-
-  void _stopPendingChecks() {
-    _pollGeneration++;
-    _statusTimer?.cancel();
-    _statusTimer = null;
-    _checksRemaining = 0;
-  }
-
-  Future<void> _confirmResolved(BuildContext context) async {
-    final key = _pendingKey;
-    if (key == null || isLoading.value) return;
-    final resolved = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: Text(languagesController.tr('AFGHAN_VERIFIED')),
-        content: Text(languagesController.tr('AFGHAN_RESOLVE_WARNING')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(languagesController.tr('CLOSE')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(languagesController.tr('CONFIRMATION')),
-          ),
-        ],
-      ),
-    );
-    if (resolved != true) return;
-    await box.remove(key);
-    _stopPendingChecks();
-    hasPendingOrder.value = false;
-    if (context.mounted) Navigator.of(context).pop();
+  Future<void> _refreshHistory() async {
+    final ok = await refreshOrderHistory();
+    if (!_closed) _historyFailed.value = !ok;
   }
 
   @override
   void onClose() {
     _closed = true;
-    _stopPendingChecks();
     _client.close();
     numberController.dispose();
     amountController.dispose();

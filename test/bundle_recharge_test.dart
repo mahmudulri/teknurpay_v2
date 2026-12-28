@@ -7,7 +7,7 @@ import 'package:http/testing.dart';
 import 'package:teknurpay/controllers/confirm_pin_controller.dart';
 import 'package:teknurpay/controllers/order_list_controller.dart';
 import 'package:teknurpay/models/orders_list_model.dart' as models;
-import 'package:teknurpay/widgets/pending_bundle_order_notice.dart';
+import 'package:teknurpay/services/afghan_recharge_submission.dart';
 import 'afghan_recharge_test.dart' show MemoryStorage, TestLanguages;
 
 models.OrderListModel ordersResponse([List<int> ids = const [42]]) =>
@@ -40,7 +40,6 @@ Widget formHost(ConfirmPinController controller) => MaterialApp(
     builder: (context) => Scaffold(
       body: Column(
         children: [
-          PendingBundleOrderNotice(controller: controller),
           TextButton(
             onPressed: () => showDialog<void>(
               context: context,
@@ -82,8 +81,9 @@ void main() {
               body['rechargeble_account_type'],
               accountType.isEmpty ? null : accountType,
             );
-            final pending = storage.values['bundle_pending_order_123'] as Map;
-            expect(pending.containsKey('pin'), isFalse);
+            final recent =
+                storage.values['bundle_pending_order_recent_123'] as Map;
+            expect(recent.keys, ['0701234567']);
             return response.future;
           }),
         );
@@ -95,7 +95,6 @@ void main() {
         response.complete(http.Response('{"success":true}', 201));
         await first;
         expect(recharge.loadsuccess.value, isTrue);
-        expect(recharge.pendingOrder, isNull);
         expect(recharge.pinController.text, isEmpty);
         expect(recharge.rechargebleAccountType.value, isEmpty);
         expect(recharge.orderlistController.finalList.single.id, 42);
@@ -104,41 +103,26 @@ void main() {
     );
   }
 
-  test(
-    'bundle timeout lock survives recreation and blocks social/bundle resubmission',
-    () async {
-      final storage = MemoryStorage();
-      storage.values['bundleID'] = '7';
-      final response = Completer<http.Response>();
-      final recharge = bundleController(
-        storage: storage,
-        timeout: const Duration(milliseconds: 1),
-        client: MockClient((_) => response.future),
-      );
-      await recharge.submitOrder();
-      expect(recharge.hasUnresolvedOrder, isTrue);
-      expect(recharge.loadsuccess.value, isFalse);
-      var posts = 0;
-      storage.values['bundleID'] = 'another-product';
-      final reopened = bundleController(
-        storage: storage,
-        client: MockClient((_) async {
-          posts++;
-          return http.Response('{"success":true}', 201);
-        }),
-      );
-      reopened.restorePendingOrder();
-      await reopened.submitOrder();
-      await reopened.checkPendingOrder();
-      expect(posts, 0);
-      expect(reopened.hasPendingOrder.value, isTrue);
-      response.complete(http.Response('{"success":true}', 201));
-      await Future<void>.delayed(Duration.zero);
-      expect(storage.values['bundleID'], 'another-product');
-      recharge.onClose();
-      reopened.onClose();
-    },
-  );
+  test('bundle timeout does not block another bundle order', () async {
+    final storage = MemoryStorage();
+    storage.values['bundleID'] = '7';
+    var posts = 0;
+    final recharge = bundleController(
+      storage: storage,
+      timeout: const Duration(milliseconds: 1),
+      client: MockClient((_) {
+        posts++;
+        return Completer<http.Response>().future;
+      }),
+    );
+    await recharge.submitOrder();
+    expect(recharge.lastResult.value, RechargeSubmissionResult.unknown);
+    expect(recharge.loadsuccess.value, isFalse);
+    storage.values['bundleID'] = 'another-product';
+    await recharge.submitOrder();
+    expect(posts, 2);
+    recharge.onClose();
+  });
 
   testWidgets(
     'accepted bundle stays on the screen and shows success',
@@ -176,7 +160,7 @@ void main() {
   );
 
   testWidgets(
-    'server timeout stays on the screen with pending dialog and no retry POST',
+    'server timeout shows the uncertain dialog and leaves the screen usable',
     (tester) async {
       final storage = MemoryStorage();
       storage.values['bundleID'] = '7';
@@ -193,42 +177,55 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Submit'));
       await tester.pumpAndSettle();
-      expect(find.text('AFGHAN_PENDING_TITLE'), findsOneWidget);
+      expect(find.text('RECHARGE_UNCERTAIN_TITLE'), findsOneWidget);
       expect(find.text('FAILED'), findsNothing);
-      expect(find.text('ORDER_SUBMISSION_FAILED'), findsNothing);
-      await tester.tap(find.text('AFGHAN_CHECK_STATUS').last);
-      await tester.pumpAndSettle();
-      expect(posts, 1);
-      expect(recharge.hasUnresolvedOrder, isTrue);
       await tester.tap(find.text('CLOSE'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.text('AFGHAN_PENDING_NOTICE'), findsOneWidget);
-      recharge.onClose();
-    },
-  );
-
-  testWidgets(
-    'definite rejection shows failure and releases submission lock',
-    (tester) async {
-      final storage = MemoryStorage();
-      storage.values['bundleID'] = '7';
-      final recharge = bundleController(
-        storage: storage,
-        client: MockClient(
-          (_) async => http.Response('{"success":false}', 422),
-        ),
-      );
-      await tester.pumpWidget(formHost(recharge));
+      expect(posts, 1);
+      // Same number again: warned first; cancelling sends nothing.
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Submit'));
       await tester.pumpAndSettle();
-      expect(find.text('ORDER_SUBMISSION_FAILED'), findsOneWidget);
-      expect(recharge.hasUnresolvedOrder, isFalse);
+      expect(find.text('RECHARGE_DUPLICATE_TITLE'), findsOneWidget);
+      await tester.tap(find.text('CANCEL'));
+      await tester.pumpAndSettle();
+      expect(posts, 1);
+      // Confirming the warning sends it.
+      await tester.tap(find.text('Submit'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('CONFIRM'));
+      await tester.pumpAndSettle();
+      expect(posts, 2);
       await tester.tap(find.text('CLOSE'));
       await tester.pumpAndSettle();
       recharge.onClose();
     },
   );
+
+  testWidgets('rejection shows the server message', (tester) async {
+    final storage = MemoryStorage();
+    storage.values['bundleID'] = '7';
+    final recharge = bundleController(
+      storage: storage,
+      client: MockClient(
+        (_) async => http.Response(
+          '{"success":false,"message":"Insufficient balance"}',
+          400,
+        ),
+      ),
+    );
+    await tester.pumpWidget(formHost(recharge));
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Submit'));
+    await tester.pumpAndSettle();
+    expect(find.text('FAILED'), findsOneWidget);
+    expect(find.text('Insufficient balance'), findsOneWidget);
+    expect(recharge.recentOrderMinutes(), isNull);
+    await tester.tap(find.text('CLOSE'));
+    await tester.pumpAndSettle();
+    recharge.onClose();
+  });
 }

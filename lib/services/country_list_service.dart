@@ -1,8 +1,7 @@
 import 'dart:convert';
 
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:http/http.dart' as http;
+import 'package:teknurpay/helpers/api_client.dart' as http;
 
 import '../helpers/api_headers.dart';
 import '../models/country_list_model.dart';
@@ -63,14 +62,6 @@ class CountryListApi {
       }
 
       return countryModel;
-    } // 🔴 Handle 403 – account deactivated
-    if (response.statusCode == 403) {
-      Fluttertoast.showToast(
-        msg: decodedBody['message'],
-        toastLength: Toast.LENGTH_LONG,
-        gravity: ToastGravity.TOP,
-      );
-      throw Exception(decodedBody['message'] ?? 'Your account is deactivated');
     }
 
     // 🔴 Handle all other errors

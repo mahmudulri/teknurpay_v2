@@ -164,29 +164,10 @@ class _TransactionsTypeState extends State<TransactionsType> {
                         imagelink: "assets/icons/wallet.png",
                         mycolor: Color(0xff04B75D),
                         onpressed: () {
-                          if (dashboardController.deactiveStatus.value
-                                  .trim()
-                                  .toLowerCase() ==
-                              "deactivated") {
-                            Get.snackbar(
-                              dashboardController.deactiveStatus.toString(),
-                              dashboardController.deactivateMessage.toString(),
-                              snackPosition: SnackPosition.TOP,
-                              backgroundColor: Colors.redAccent,
-                              colorText: Colors.white,
-                              margin: const EdgeInsets.all(12),
-                              duration: const Duration(seconds: 1),
-                              icon: const Icon(
-                                Icons.block,
-                                color: Colors.white,
-                              ),
-                            );
-                          } else {
-                            mypagecontroller.changePage(
-                              ReceiptsScreen(),
-                              isMainPage: false,
-                            );
-                          }
+                          mypagecontroller.changePage(
+                            ReceiptsScreen(),
+                            isMainPage: false,
+                          );
                         },
                       ),
                       SizedBox(height: 10),
@@ -197,29 +178,10 @@ class _TransactionsTypeState extends State<TransactionsType> {
                         imagelink: "assets/icons/transactionsicon.png",
                         mycolor: Color(0xff3498db),
                         onpressed: () {
-                          if (dashboardController.deactiveStatus.value
-                                  .trim()
-                                  .toLowerCase() ==
-                              "deactivated") {
-                            Get.snackbar(
-                              dashboardController.deactiveStatus.toString(),
-                              dashboardController.deactivateMessage.toString(),
-                              snackPosition: SnackPosition.TOP,
-                              backgroundColor: Colors.redAccent,
-                              colorText: Colors.white,
-                              margin: const EdgeInsets.all(12),
-                              duration: const Duration(seconds: 1),
-                              icon: const Icon(
-                                Icons.block,
-                                color: Colors.white,
-                              ),
-                            );
-                          } else {
-                            mypagecontroller.changePage(
-                              RequestLoanScreen(),
-                              isMainPage: false,
-                            );
-                          }
+                          mypagecontroller.changePage(
+                            RequestLoanScreen(),
+                            isMainPage: false,
+                          );
                         },
                       ),
                       SizedBox(height: 10),
@@ -228,29 +190,10 @@ class _TransactionsTypeState extends State<TransactionsType> {
                         imagelink: "assets/icons/exchange.png",
                         mycolor: Color(0xffFE8F2D),
                         onpressed: () {
-                          if (dashboardController.deactiveStatus.value
-                                  .trim()
-                                  .toLowerCase() ==
-                              "deactivated") {
-                            Get.snackbar(
-                              dashboardController.deactiveStatus.toString(),
-                              dashboardController.deactivateMessage.toString(),
-                              snackPosition: SnackPosition.TOP,
-                              backgroundColor: Colors.redAccent,
-                              colorText: Colors.white,
-                              margin: const EdgeInsets.all(12),
-                              duration: const Duration(seconds: 1),
-                              icon: const Icon(
-                                Icons.block,
-                                color: Colors.white,
-                              ),
-                            );
-                          } else {
-                            mypagecontroller.changePage(
-                              HawalaListScreen(),
-                              isMainPage: false,
-                            );
-                          }
+                          mypagecontroller.changePage(
+                            HawalaListScreen(),
+                            isMainPage: false,
+                          );
                         },
                       ),
                       SizedBox(height: 10),
@@ -259,29 +202,10 @@ class _TransactionsTypeState extends State<TransactionsType> {
                         imagelink: "assets/icons/exchange-rate.png",
                         mycolor: Color(0xff4B7AFC),
                         onpressed: () {
-                          if (dashboardController.deactiveStatus.value
-                                  .trim()
-                                  .toLowerCase() ==
-                              "deactivated") {
-                            Get.snackbar(
-                              dashboardController.deactiveStatus.toString(),
-                              dashboardController.deactivateMessage.toString(),
-                              snackPosition: SnackPosition.TOP,
-                              backgroundColor: Colors.redAccent,
-                              colorText: Colors.white,
-                              margin: const EdgeInsets.all(12),
-                              duration: const Duration(seconds: 1),
-                              icon: const Icon(
-                                Icons.block,
-                                color: Colors.white,
-                              ),
-                            );
-                          } else {
-                            mypagecontroller.changePage(
-                              HawalaCurrencyScreen(),
-                              isMainPage: false,
-                            );
-                          }
+                          mypagecontroller.changePage(
+                            HawalaCurrencyScreen(),
+                            isMainPage: false,
+                          );
                         },
                       ),
                       SizedBox(height: 10),
@@ -292,29 +216,10 @@ class _TransactionsTypeState extends State<TransactionsType> {
                         imagelink: "assets/icons/transactionsicon.png",
                         mycolor: Color(0xffDE4B5E),
                         onpressed: () {
-                          if (dashboardController.deactiveStatus.value
-                                  .trim()
-                                  .toLowerCase() ==
-                              "deactivated") {
-                            Get.snackbar(
-                              dashboardController.deactiveStatus.toString(),
-                              dashboardController.deactivateMessage.toString(),
-                              snackPosition: SnackPosition.TOP,
-                              backgroundColor: Colors.redAccent,
-                              colorText: Colors.white,
-                              margin: const EdgeInsets.all(12),
-                              duration: const Duration(seconds: 1),
-                              icon: const Icon(
-                                Icons.block,
-                                color: Colors.white,
-                              ),
-                            );
-                          } else {
-                            mypagecontroller.changePage(
-                              Transactions(),
-                              isMainPage: false,
-                            );
-                          }
+                          mypagecontroller.changePage(
+                            Transactions(),
+                            isMainPage: false,
+                          );
                         },
                       ),
                       SizedBox(height: 10),
@@ -325,29 +230,10 @@ class _TransactionsTypeState extends State<TransactionsType> {
                         imagelink: "assets/icons/transactionsicon.png",
                         mycolor: Color(0xff9b59b6),
                         onpressed: () {
-                          if (dashboardController.deactiveStatus.value
-                                  .trim()
-                                  .toLowerCase() ==
-                              "deactivated") {
-                            Get.snackbar(
-                              dashboardController.deactiveStatus.toString(),
-                              dashboardController.deactivateMessage.toString(),
-                              snackPosition: SnackPosition.TOP,
-                              backgroundColor: Colors.redAccent,
-                              colorText: Colors.white,
-                              margin: const EdgeInsets.all(12),
-                              duration: const Duration(seconds: 1),
-                              icon: const Icon(
-                                Icons.block,
-                                color: Colors.white,
-                              ),
-                            );
-                          } else {
-                            mypagecontroller.changePage(
-                              CommissionTransferScreen(),
-                              isMainPage: false,
-                            );
-                          }
+                          mypagecontroller.changePage(
+                            CommissionTransferScreen(),
+                            isMainPage: false,
+                          );
                         },
                       ),
                       SizedBox(height: 10),
@@ -356,29 +242,10 @@ class _TransactionsTypeState extends State<TransactionsType> {
                         imagelink: "assets/icons/wallet.png",
                         mycolor: Color(0xff04B75D),
                         onpressed: () {
-                          if (dashboardController.deactiveStatus.value
-                                  .trim()
-                                  .toLowerCase() ==
-                              "deactivated") {
-                            Get.snackbar(
-                              dashboardController.deactiveStatus.toString(),
-                              dashboardController.deactivateMessage.toString(),
-                              snackPosition: SnackPosition.TOP,
-                              backgroundColor: Colors.redAccent,
-                              colorText: Colors.white,
-                              margin: const EdgeInsets.all(12),
-                              duration: const Duration(seconds: 1),
-                              icon: const Icon(
-                                Icons.block,
-                                color: Colors.white,
-                              ),
-                            );
-                          } else {
-                            mypagecontroller.changePage(
-                              WithdrawScreen(),
-                              isMainPage: false,
-                            );
-                          }
+                          mypagecontroller.changePage(
+                            WithdrawScreen(),
+                            isMainPage: false,
+                          );
                         },
                       ),
                     ],

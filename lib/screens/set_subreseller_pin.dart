@@ -161,6 +161,7 @@ class _SetSubresellerPinState extends State<SetSubresellerPin> {
                       SizedBox(height: 25),
                       Obx(
                         () => DefaultButton1(
+                          isLoading: setpinController.isLoading.value,
                           height: 50,
                           width: screenWidth,
                           buttonName: setpinController.isLoading.value == false

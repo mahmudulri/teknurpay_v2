@@ -186,7 +186,11 @@ class _HomepagesState extends State<Homepages> {
     companyController.fetchCompany();
 
     countrylistController.fetchCountryData();
-    dashboardController.fetchDashboardData();
+    // After this frame: the fetch flips isLoading right away, and other
+    // pages still on screen are listening to it (setState during build).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) dashboardController.fetchDashboardData();
+    });
 
     final cachedCategories =
         categorisListController.allcategorieslist.value.data?.servicecategories;
@@ -252,118 +256,6 @@ class _HomepagesState extends State<Homepages> {
               dashboardController.alldashboardData.value.data != null)) {
         return Scaffold(
           body: Center(child: CircularProgressIndicator(color: Colors.grey)),
-        );
-      } else if (dashboardController.deactiveStatus.value
-              .trim()
-              .toLowerCase() ==
-          "deactivated") {
-        return Scaffold(
-          body: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  textAlign: TextAlign.center,
-                  dashboardController.deactiveStatus.toString(),
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 10),
-                Text(
-                  textAlign: TextAlign.center,
-                  dashboardController.deactivateMessage.toString(),
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 10),
-
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 70),
-                  child: GestureDetector(
-                    onTap: () {
-                      showDialog(
-                        context: context,
-                        builder: (context) {
-                          return AlertDialog(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(17),
-                            ),
-                            contentPadding: EdgeInsets.all(0),
-                            content: ContactDialogBox(),
-                          );
-                        },
-                      );
-                    },
-                    child: Container(
-                      height: 45,
-                      width: screenWidth,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryColor,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            "assets/icons/whatsapp.png",
-                            height: 30,
-                            color: Colors.white,
-                          ),
-                          SizedBox(width: 20),
-                          KText(
-                            text: languagesController.tr("CONTACTUS"),
-                            color: Colors.white,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 10),
-                GestureDetector(
-                  onTap: () {
-                    showDialog(
-                      context: context,
-                      builder: (context) {
-                        return AlertDialog(
-                          contentPadding: EdgeInsets.all(0),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          content: LogoutDialogBox(),
-                        );
-                      },
-                    );
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.red,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 15,
-                        vertical: 5,
-                      ),
-                      child: Text(
-                        languagesController.tr("LOGOUT"),
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: 10),
-                GestureDetector(
-                  onTap: () {
-                    dashboardController.fetchDashboardData();
-                  },
-                  child: Icon(Icons.refresh, size: 35),
-                ),
-              ],
-            ),
-          ),
         );
       } else {
         return SafeArea(
@@ -435,13 +327,15 @@ class _HomepagesState extends State<Homepages> {
                                                 MainAxisAlignment.center,
                                             children: [
                                               KText(
-                                                text: dashboardController
-                                                    .alldashboardData
-                                                    .value
-                                                    .data!
-                                                    .userInfo!
-                                                    .resellerName
-                                                    .toString(),
+                                                text:
+                                                    dashboardController
+                                                        .alldashboardData
+                                                        .value
+                                                        .data
+                                                        ?.userInfo
+                                                        ?.resellerName
+                                                        ?.toString() ??
+                                                    '',
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.bold,
                                                 fontSize: 14,
@@ -459,8 +353,8 @@ class _HomepagesState extends State<Homepages> {
                                                     dashboardController
                                                             .alldashboardData
                                                             .value
-                                                            .data!
-                                                            .resellerGroup !=
+                                                            .data
+                                                            ?.resellerGroup !=
                                                         "null",
                                                 child: Text(
                                                   dashboardController
@@ -580,8 +474,8 @@ class _HomepagesState extends State<Homepages> {
                             dashboardController
                                 .alldashboardData
                                 .value
-                                .data!
-                                .advertisementSliders ??
+                                .data
+                                ?.advertisementSliders ??
                             [];
 
                         if (sliderItems.isEmpty) {
@@ -625,8 +519,8 @@ class _HomepagesState extends State<Homepages> {
                           dashboardController
                               .alldashboardData
                               .value
-                              .data!
-                              .advertisementSliders ??
+                              .data
+                              ?.advertisementSliders ??
                           [];
                       return Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -771,12 +665,13 @@ class _HomepagesState extends State<Homepages> {
                                                         symbol: '',
                                                         decimalDigits: 2,
                                                       ).format(
-                                                        double.parse(
-                                                          dashboardController
-                                                              .userBalanceController
-                                                              .balance
-                                                              .toString(),
-                                                        ),
+                                                        double.tryParse(
+                                                              dashboardController
+                                                                  .userBalanceController
+                                                                  .balance
+                                                                  .toString(),
+                                                            ) ??
+                                                            0,
                                                       ),
                                                       style: TextStyle(
                                                         color: Colors.black,
@@ -908,12 +803,14 @@ class _HomepagesState extends State<Homepages> {
                                                 7.0, // Spacing between rows
                                             childAspectRatio: 1.0,
                                           ),
-                                      itemCount: categorisListController
-                                          .allcategorieslist
-                                          .value
-                                          .data!
-                                          .servicecategories!
-                                          .length,
+                                      itemCount:
+                                          categorisListController
+                                              .allcategorieslist
+                                              .value
+                                              .data
+                                              ?.servicecategories
+                                              ?.length ??
+                                          0,
                                       itemBuilder: (context, index) {
                                         final data = categorisListController
                                             .allcategorieslist

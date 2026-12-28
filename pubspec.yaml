@@ -5,7 +5,7 @@ description: "A new Flutter project."
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
 
-version: 1.0.25+25
+version: 1.0.26+26
 
 environment:
   sdk: ^3.9.2
@@ -51,6 +51,8 @@ dependencies:
   device_info_plus: ^12.4.0
   uuid: ^4.6.0
   flutter_local_notifications: ^19.0.0
+  home_widget: ^0.11.0
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:
@@ -76,6 +78,7 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/widget_bg/
     - assets/langs/en-US.json
     - assets/langs/bn-BD.json
     - assets/langs/fa-IR.json

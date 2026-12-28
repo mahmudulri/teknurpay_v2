@@ -1062,57 +1062,41 @@ class _CreatePaymentsScreenState extends State<CreatePaymentsScreen> {
                     ),
                     SizedBox(height: 20),
                     Obx(
-                      () => Opacity(
-                        opacity: addPaymentController.isLoading.value
-                            ? 0.45
-                            : 1.0,
-                        child: AbsorbPointer(
-                          absorbing: addPaymentController.isLoading.value,
-                          child: DefaultButton1(
-                            height: 50,
-                            width: screenWidth,
-                            buttonName: addPaymentController.isLoading.value
-                                ? languagesController.tr("PLEASE_WAIT")
-                                : languagesController.tr("ADD_NOW"),
-                            onpressed: () {
-                              if (addPaymentController.isLoading.value) return;
+                      () => DefaultButton1(
+                        isLoading: addPaymentController.isLoading.value,
+                        height: 50,
+                        width: screenWidth,
+                        buttonName: addPaymentController.isLoading.value
+                            ? languagesController.tr("PLEASE_WAIT")
+                            : languagesController.tr("ADD_NOW"),
+                        onpressed: () {
+                          if (addPaymentController.isLoading.value) return;
 
-                              if (addPaymentController
-                                      .payment_method_id
-                                      .value
-                                      .isEmpty ||
-                                  addPaymentController.amountController.text
-                                      .trim()
-                                      .isEmpty ||
-                                  addPaymentController
-                                      .currencyID
-                                      .value
-                                      .isEmpty ||
-                                  addPaymentController
-                                      .selectedDate
-                                      .value
-                                      .isEmpty ||
-                                  addPaymentController
-                                      .trackingCodeController
-                                      .text
-                                      .trim()
-                                      .isEmpty) {
-                                Fluttertoast.showToast(
-                                  msg:
-                                      "Please fill all required fields correctly",
-                                  toastLength: Toast.LENGTH_SHORT,
-                                  gravity: ToastGravity.BOTTOM,
-                                  timeInSecForIosWeb: 1,
-                                  backgroundColor: Colors.black,
-                                  textColor: Colors.white,
-                                  fontSize: 16.0,
-                                );
-                              } else {
-                                addPaymentController.addNow();
-                              }
-                            },
-                          ),
-                        ),
+                          if (addPaymentController
+                                  .payment_method_id
+                                  .value
+                                  .isEmpty ||
+                              addPaymentController.amountController.text
+                                  .trim()
+                                  .isEmpty ||
+                              addPaymentController.currencyID.value.isEmpty ||
+                              addPaymentController.selectedDate.value.isEmpty ||
+                              addPaymentController.trackingCodeController.text
+                                  .trim()
+                                  .isEmpty) {
+                            Fluttertoast.showToast(
+                              msg: "Please fill all required fields correctly",
+                              toastLength: Toast.LENGTH_SHORT,
+                              gravity: ToastGravity.BOTTOM,
+                              timeInSecForIosWeb: 1,
+                              backgroundColor: Colors.black,
+                              textColor: Colors.white,
+                              fontSize: 16.0,
+                            );
+                          } else {
+                            addPaymentController.addNow();
+                          }
+                        },
                       ),
                     ),
                     SizedBox(height: 20),

@@ -7,6 +7,7 @@ import '../widgets/accountextfield.dart';
 import '../widgets/drawer.dart';
 import 'controllers/accounting_currency_controller.dart';
 import 'controllers/update_office_controller.dart';
+import 'package:teknurpay/widgets/submit_lock.dart';
 
 class UpdateOfficeScreen extends StatefulWidget {
   UpdateOfficeScreen({
@@ -458,27 +459,32 @@ class _UpdateOfficeScreenState extends State<UpdateOfficeScreen> {
                   // ),
                   SizedBox(height: 10),
                   Obx(
-                    () => GestureDetector(
-                      onTap: () {
-                        updateController.updatenow(widget.officeid.toString());
-                      },
-                      child: Container(
-                        height: 55,
-                        width: screenWidth,
-                        decoration: BoxDecoration(
-                          image: DecorationImage(
-                            image: AssetImage("assets/svg/abutton.webp"),
+                    () => SubmitLock(
+                      busy: updateController.isLoading.value,
+                      child: GestureDetector(
+                        onTap: () {
+                          updateController.updatenow(
+                            widget.officeid.toString(),
+                          );
+                        },
+                        child: Container(
+                          height: 55,
+                          width: screenWidth,
+                          decoration: BoxDecoration(
+                            image: DecorationImage(
+                              image: AssetImage("assets/svg/abutton.webp"),
+                            ),
                           ),
-                        ),
-                        child: Center(
-                          child: Text(
-                            updateController.isLoading.value == false
-                                ? languagesController.tr("UPDATE_OFFICE_NOW")
-                                : languagesController.tr("PLEASE_WAIT"),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 18,
+                          child: Center(
+                            child: Text(
+                              updateController.isLoading.value == false
+                                  ? languagesController.tr("UPDATE_OFFICE_NOW")
+                                  : languagesController.tr("PLEASE_WAIT"),
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 18,
+                              ),
                             ),
                           ),
                         ),

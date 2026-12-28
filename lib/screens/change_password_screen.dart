@@ -191,6 +191,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       SizedBox(height: 25),
                       Obx(
                         () => DefaultButton1(
+                          isLoading: changePasswordController.isLoading.value,
                           height: 50,
                           width: screenWidth,
                           buttonName:

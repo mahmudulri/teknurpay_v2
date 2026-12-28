@@ -19,6 +19,7 @@ import '../utils/colors.dart';
 import '../widgets/bottomsheet.dart';
 import '../widgets/button.dart';
 import 'create_selling_price_screen.dart';
+import 'package:teknurpay/widgets/submit_lock.dart';
 
 class SellingPriceScreen extends StatefulWidget {
   SellingPriceScreen({super.key});
@@ -437,7 +438,11 @@ class _SellingPriceScreenState extends State<SellingPriceScreen> {
                                                                     fontSize:
                                                                         18,
                                                                     fontFamily:
-                                                                        box.read("language").toString() ==
+                                                                        box
+                                                                                .read(
+                                                                                  "language",
+                                                                                )
+                                                                                .toString() ==
                                                                             "Fa"
                                                                         ? Get.find<
                                                                                 FontController
@@ -680,6 +685,10 @@ class _SellingPriceScreenState extends State<SellingPriceScreen> {
                                                           SizedBox(height: 30),
                                                           Obx(
                                                             () => DefaultButton1(
+                                                              isLoading:
+                                                                  updateSellingPriceController
+                                                                      .isLoading
+                                                                      .value,
                                                               height: 50,
                                                               width:
                                                                   screenWidth,
@@ -818,28 +827,31 @@ class DeleteDialog extends StatelessWidget {
             width: screenWidth,
             child: Row(
               children: [
-                GestureDetector(
-                  onTap: () {
-                    controller.deleteprice(priceID.toString());
-                    Navigator.pop(context);
-                  },
-                  child: Container(
-                    height: 45,
-                    width: 120,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryColor,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Center(
-                      child: Obx(
-                        () => Text(
-                          controller.isLoading.value == false
-                              ? languagesController.tr("YES")
-                              : languagesController.tr("PLEASE_WAIT"),
-                          style: TextStyle(
-                            color: Color(0xffFFFFFF),
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
+                Obx(
+                  () => SubmitLock(
+                    busy: controller.isLoading.value,
+                    child: GestureDetector(
+                      onTap: () {
+                        controller.deleteprice(priceID.toString());
+                        Navigator.pop(context);
+                      },
+                      child: Container(
+                        height: 45,
+                        width: 120,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryColor,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Center(
+                          child: Text(
+                            controller.isLoading.value == false
+                                ? languagesController.tr("YES")
+                                : languagesController.tr("PLEASE_WAIT"),
+                            style: TextStyle(
+                              color: Color(0xffFFFFFF),
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ),

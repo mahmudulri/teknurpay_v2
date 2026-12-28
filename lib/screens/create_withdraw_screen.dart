@@ -321,6 +321,7 @@ class CreateWithdrawScreen extends StatelessWidget {
               /// ================= SUBMIT BUTTON (UNCHANGED STYLE)
               Obx(
                 () => DefaultButton(
+                  isLoading: createWithdrawController.isLoading.value,
                   buttonName: createWithdrawController.isLoading.value == false
                       ? languagesController.tr("CREATE_NOW")
                       : languagesController.tr("PLEASE_WAIT"),

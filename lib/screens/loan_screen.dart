@@ -18,6 +18,7 @@ import '../controllers/request_loan_controller.dart';
 import '../global_controller/font_controller.dart';
 import '../widgets/custom_text.dart';
 import 'create_payments_screen.dart';
+import 'package:teknurpay/widgets/submit_lock.dart';
 
 class RequestLoanScreen extends StatefulWidget {
   const RequestLoanScreen({super.key});
@@ -224,18 +225,17 @@ class _RequestLoanScreenState extends State<RequestLoanScreen> {
                                           ),
                                         ),
                                       ),
-                                      GestureDetector(
-                                        onTap: () {
-                                          Navigator.pop(context);
-                                        },
-                                        child: Container(
-                                          height: 45,
-                                          width: screenWidth,
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceEvenly,
-                                            children: [
-                                              Container(
+                                      Container(
+                                        height: 45,
+                                        width: screenWidth,
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceEvenly,
+                                          children: [
+                                            GestureDetector(
+                                              onTap: () =>
+                                                  Navigator.pop(context),
+                                              child: Container(
                                                 height: 45,
                                                 width: 100,
                                                 decoration: BoxDecoration(
@@ -252,43 +252,51 @@ class _RequestLoanScreenState extends State<RequestLoanScreen> {
                                                   ),
                                                 ),
                                               ),
-                                              GestureDetector(
-                                                onTap: () {
-                                                  if (requestLoanController
-                                                      .amountController
-                                                      .text
-                                                      .isNotEmpty) {
-                                                    requestLoanController
-                                                        .requestloan();
-                                                  } else {
-                                                    Fluttertoast.showToast(
-                                                      msg: languagesController.tr(
-                                                        "FILL_DATA_CORRECTLY",
-                                                      ),
-                                                      toastLength:
-                                                          Toast.LENGTH_SHORT,
-                                                      gravity: ToastGravity.TOP,
-                                                      timeInSecForIosWeb: 1,
-                                                      backgroundColor:
-                                                          Colors.red,
-                                                      textColor: Colors.white,
-                                                      fontSize: 16.0,
-                                                    );
-                                                  }
-                                                },
-                                                child: Container(
-                                                  height: 45,
-                                                  width: 100,
-                                                  decoration: BoxDecoration(
-                                                    color: Color(0xffff04B75D),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          10,
+                                            ),
+                                            Obx(
+                                              () => SubmitLock(
+                                                busy: requestLoanController
+                                                    .isLoading
+                                                    .value,
+                                                child: GestureDetector(
+                                                  onTap: () {
+                                                    if (requestLoanController
+                                                        .amountController
+                                                        .text
+                                                        .isNotEmpty) {
+                                                      requestLoanController
+                                                          .requestloan();
+                                                    } else {
+                                                      Fluttertoast.showToast(
+                                                        msg: languagesController.tr(
+                                                          "FILL_DATA_CORRECTLY",
                                                         ),
-                                                  ),
-                                                  child: Center(
-                                                    child: Obx(
-                                                      () => KText(
+                                                        toastLength:
+                                                            Toast.LENGTH_SHORT,
+                                                        gravity:
+                                                            ToastGravity.TOP,
+                                                        timeInSecForIosWeb: 1,
+                                                        backgroundColor:
+                                                            Colors.red,
+                                                        textColor: Colors.white,
+                                                        fontSize: 16.0,
+                                                      );
+                                                    }
+                                                  },
+                                                  child: Container(
+                                                    height: 45,
+                                                    width: 100,
+                                                    decoration: BoxDecoration(
+                                                      color: Color(
+                                                        0xffff04B75D,
+                                                      ),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            10,
+                                                          ),
+                                                    ),
+                                                    child: Center(
+                                                      child: KText(
                                                         text:
                                                             requestLoanController
                                                                     .isLoading
@@ -308,8 +316,8 @@ class _RequestLoanScreenState extends State<RequestLoanScreen> {
                                                   ),
                                                 ),
                                               ),
-                                            ],
-                                          ),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     ],

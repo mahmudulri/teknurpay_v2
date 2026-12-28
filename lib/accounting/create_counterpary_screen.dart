@@ -9,6 +9,7 @@ import 'controllers/accounting_currency_controller.dart';
 import 'controllers/create_counter_party_controller.dart';
 import 'controllers/office_list_controller.dart';
 import 'models/office_list_model.dart';
+import 'package:teknurpay/widgets/submit_lock.dart';
 
 class CreateCounterparyScreen extends StatefulWidget {
   final bool isPopup;
@@ -490,8 +491,8 @@ class _CreateCounterparyScreenState extends State<CreateCounterparyScreen> {
                   onTap: formController.isLoading.value
                       ? null
                       : validateAndCreate,
-                  child: Opacity(
-                    opacity: formController.isLoading.value ? 0.65 : 1,
+                  child: SubmitLock(
+                    busy: formController.isLoading.value,
                     child: Container(
                       height: 55,
                       width: screenWidth,

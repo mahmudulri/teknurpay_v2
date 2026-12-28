@@ -490,10 +490,6 @@ class _RechargeScreenState extends State<RechargeScreen> {
                   );
                   // Stop further execution if permission is "no"
                 } else {
-                  if (confirmPinController.hasUnresolvedOrder) {
-                    confirmPinController.showPendingOrder(context);
-                    return;
-                  }
                   box.write("bundleID", data.id.toString());
 
                   showDialog(

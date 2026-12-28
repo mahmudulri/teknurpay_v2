@@ -97,7 +97,6 @@ class _CreditTransferState extends State<CreditTransfer> {
 
     currencyController.fetchCurrencyList();
 
-    customRechargeController.restorePendingOrder();
     customhistoryController.fetchHistory(reset: true);
     scrollController.addListener(_loadMore);
 
@@ -572,54 +571,21 @@ class _CreditTransferState extends State<CreditTransfer> {
                         SizedBox(height: 10),
 
                         Obx(
-                          () => customRechargeController.hasPendingOrder.value
-                              ? Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        languagesController.tr(
-                                          'AFGHAN_PENDING_NOTICE',
-                                        ),
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          color: Colors.blueGrey,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                      if (customRechargeController
-                                          .isCheckingStatus
-                                          .value)
-                                        const Padding(
-                                          padding: EdgeInsets.only(top: 6),
-                                          child: LinearProgressIndicator(),
-                                        ),
-                                    ],
-                                  ),
-                                )
-                              : const SizedBox.shrink(),
-                        ),
-                        Obx(
                           () => DefaultButton1(
+                            isLoading: customRechargeController.isLoading.value,
                             height: 50,
                             width: screenWidth,
                             buttonName: languagesController.tr(
-                              customRechargeController.hasPendingOrder.value
-                                  ? 'AFGHAN_CHECK_STATUS'
-                                  : 'SEND_TO_DESTINATION',
+                              'SEND_TO_DESTINATION',
                             ),
                             onpressed: customRechargeController.isLoading.value
                                 ? null
                                 : () {
-                                    if (!customRechargeController
-                                            .hasPendingOrder
-                                            .value &&
-                                        customRechargeController
-                                            .numberController
-                                            .text
-                                            .trim()
-                                            .isEmpty) {
+                                    if (customRechargeController
+                                        .numberController
+                                        .text
+                                        .trim()
+                                        .isEmpty) {
                                       Fluttertoast.showToast(
                                         msg: languagesController.tr(
                                           'ENTER_REQUIRED_DATA',

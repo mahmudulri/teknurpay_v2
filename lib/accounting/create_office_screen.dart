@@ -8,6 +8,7 @@ import '../widgets/accountextfield.dart';
 import '../widgets/drawer.dart';
 import 'controllers/accounting_currency_controller.dart';
 import 'controllers/create_office_controller.dart';
+import 'package:teknurpay/widgets/submit_lock.dart';
 
 class CreateOfficeScreen extends StatefulWidget {
   CreateOfficeScreen({super.key});
@@ -429,39 +430,42 @@ class _CreateOfficeScreenState extends State<CreateOfficeScreen> {
 
                   SizedBox(height: 10),
                   Obx(
-                    () => GestureDetector(
-                      onTap: () {
-                        createOfficeController.createnow();
-                      },
-                      child: Container(
-                        height: 55,
-                        width: screenWidth,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryColor,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.primarycolor2,
-                            width: 1.3,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primaryColor.withValues(
-                                alpha: 0.28,
-                              ),
-                              blurRadius: 12,
-                              offset: const Offset(0, 5),
+                    () => SubmitLock(
+                      busy: createOfficeController.isLoading.value,
+                      child: GestureDetector(
+                        onTap: () {
+                          createOfficeController.createnow();
+                        },
+                        child: Container(
+                          height: 55,
+                          width: screenWidth,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryColor,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppColors.primarycolor2,
+                              width: 1.3,
                             ),
-                          ],
-                        ),
-                        child: Center(
-                          child: Text(
-                            createOfficeController.isLoading.value == false
-                                ? languagesController.tr("CREATE_OFFICE_NOW")
-                                : languagesController.tr("PLEASE_WAIT"),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 18,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.primaryColor.withValues(
+                                  alpha: 0.28,
+                                ),
+                                blurRadius: 12,
+                                offset: const Offset(0, 5),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Text(
+                              createOfficeController.isLoading.value == false
+                                  ? languagesController.tr("CREATE_OFFICE_NOW")
+                                  : languagesController.tr("PLEASE_WAIT"),
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 18,
+                              ),
                             ),
                           ),
                         ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:http/http.dart' as http;
+import 'package:teknurpay/helpers/api_client.dart' as http;
 import '../global_controller/languages_controller.dart';
 import 'order_list_controller.dart';
 import 'recharge_submission_controller.dart';
@@ -15,7 +15,6 @@ class ConfirmPinController extends RechargeSubmissionController {
     http.Client? client,
     String? Function()? accountId,
     Duration requestTimeout = const Duration(seconds: 30),
-    Duration statusCheckInterval = const Duration(seconds: 4),
   }) : orderlistController = orders ?? Get.find<OrderlistController>(),
        super(
          translations: translations,
@@ -23,7 +22,6 @@ class ConfirmPinController extends RechargeSubmissionController {
          client: client,
          accountId: accountId,
          requestTimeout: requestTimeout,
-         statusCheckInterval: statusCheckInterval,
        );
 
   final OrderlistController orderlistController;
@@ -79,8 +77,6 @@ class ConfirmPinController extends RechargeSubmissionController {
   @override
   void onOrderRejected() => pinController.clear();
 
-  bool get hasUnresolvedOrder => pendingOrder != null;
-
   @override
   Widget? buildSuccessReceipt() {
     final details = confirmedOrderDetails;
@@ -119,110 +115,53 @@ class ConfirmPinController extends RechargeSubmissionController {
     );
   }
 
-  Future<void> _showSuccessDialog(BuildContext context) => showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (context) => AlertDialog(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.transparent,
-      contentPadding: const EdgeInsets.fromLTRB(24, 28, 24, 8),
-      actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      content: SingleChildScrollView(
-        child: RechargeStatusPanel(
-          title: languagesController.tr('ORDER_SUBMITTED_SUCCESSFULLY'),
-          message: languagesController.tr('CHECK_ORDER_STATUS_IN_ORDERS'),
-          receipt: buildSuccessReceipt(),
-        ),
-      ),
-      actions: [
-        SizedBox(
-          width: 360,
-          child: FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xff15956B),
-              foregroundColor: Colors.white,
-              minimumSize: const Size(double.infinity, 50),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(languagesController.tr('CLOSE')),
-          ),
-        ),
-      ],
-    ),
-  );
-
-  /// Shows the unresolved order's status in place; the user stays on the
-  /// recharge screen and is never sent to Orders.
-  Future<void> showPendingOrder(BuildContext context) => confirmOrder(context);
-
-  /// Replaces the entry dialog with an owned, non-dismissible progress route.
-  /// Whatever the outcome, the user stays on this screen so they can recharge
-  /// another number right away.
+  /// Replaces the entry dialog with an owned, non-dismissible progress route,
+  /// then shows the outcome. The user stays on this screen and can recharge
+  /// another number right away; nothing is ever locked.
   Future<void> placeOrder(BuildContext context) async {
     if (_launching || isLoading.value) return;
-    if (hasUnresolvedOrder) {
-      final navigator = Navigator.of(context, rootNavigator: true);
-      navigator.pop();
-      if (navigator.mounted) await showPendingOrder(navigator.context);
-      return;
-    }
     if (!validateAmount()) return;
     _launching = true;
-    final navigator = Navigator.of(context, rootNavigator: true);
-    // Capture and submit the form before disposing the social account selector.
-    final submission = submitOrder();
-    navigator.pop();
-    final progress = DialogRoute<void>(
-      context: navigator.context,
-      barrierDismissible: false,
-      builder: (_) => PopScope(
-        canPop: false,
-        child: AlertDialog(
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.transparent,
-          contentPadding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          content: SingleChildScrollView(
-            child: RechargeStatusPanel(
-              processing: true,
-              title: languagesController.tr('AFGHAN_PROCESSING'),
-              message: languagesController.tr('AFGHAN_PLEASE_WAIT'),
+    try {
+      final navigator = Navigator.of(context, rootNavigator: true);
+      // Same number again within a few minutes: ask before sending.
+      if (!await confirmDuplicate(context)) return;
+      if (!navigator.mounted) return;
+      // Capture and submit the form before disposing the social account selector.
+      final submission = submitOrder();
+      navigator.pop();
+      final progress = DialogRoute<void>(
+        context: navigator.context,
+        barrierDismissible: false,
+        builder: (_) => PopScope(
+          canPop: false,
+          child: AlertDialog(
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.transparent,
+            contentPadding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
+            content: SingleChildScrollView(
+              child: RechargeStatusPanel(
+                processing: true,
+                title: languagesController.tr('AFGHAN_PROCESSING'),
+                message: languagesController.tr('AFGHAN_PLEASE_WAIT'),
+              ),
             ),
           ),
         ),
-      ),
-    );
-    navigator.push(progress);
-    try {
-      await submission;
-      if (progress.isActive) navigator.removeRoute(progress);
-      if (loadsuccess.value) {
-        if (navigator.mounted) await _showSuccessDialog(navigator.context);
-      } else if (hasPendingOrder.value) {
-        if (navigator.mounted) await showPendingOrder(navigator.context);
-      } else if (navigator.mounted) {
-        await showDialog<void>(
-          context: navigator.context,
-          builder: (context) => AlertDialog(
-            title: Text(languagesController.tr('FAILED')),
-            content: Text(languagesController.tr('ORDER_SUBMISSION_FAILED')),
-            actions: [
-              FilledButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(languagesController.tr('CLOSE')),
-              ),
-            ],
-          ),
-        );
+      );
+      navigator.push(progress);
+      try {
+        await submission;
+      } finally {
+        if (progress.isActive) navigator.removeRoute(progress);
+      }
+      if (navigator.mounted && lastResult.value != null) {
+        await showResultDialog(navigator.context);
       }
     } finally {
-      if (progress.isActive) navigator.removeRoute(progress);
       _launching = false;
     }
   }

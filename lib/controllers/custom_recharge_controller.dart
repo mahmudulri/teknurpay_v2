@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:http/http.dart' as http;
+import 'package:teknurpay/helpers/api_client.dart' as http;
 import '../global_controller/languages_controller.dart';
 import 'custom_history_controller.dart';
 import 'recharge_submission_controller.dart';
@@ -16,7 +16,6 @@ class CustomRechargeController extends RechargeSubmissionController {
     http.Client? client,
     String? Function()? accountId,
     Duration requestTimeout = const Duration(seconds: 30),
-    Duration statusCheckInterval = const Duration(seconds: 4),
   }) : customhistoryController = history ?? Get.find<CustomHistoryController>(),
        super(
          translations: translations,
@@ -24,7 +23,6 @@ class CustomRechargeController extends RechargeSubmissionController {
          client: client,
          accountId: accountId,
          requestTimeout: requestTimeout,
-         statusCheckInterval: statusCheckInterval,
        );
 
   final CustomHistoryController customhistoryController;

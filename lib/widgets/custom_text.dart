@@ -12,6 +12,9 @@ class KText extends StatelessWidget {
   final FontWeight fontWeight;
   final String? fontFamily;
   final TextAlign? textAlign;
+  final double? height;
+  final int? maxLines;
+  final TextOverflow? overflow;
 
   const KText({
     Key? key,
@@ -21,6 +24,9 @@ class KText extends StatelessWidget {
     this.fontWeight = FontWeight.normal,
     this.fontFamily,
     this.textAlign,
+    this.height,
+    this.maxLines,
+    this.overflow,
   }) : super(key: key);
 
   @override
@@ -29,8 +35,11 @@ class KText extends StatelessWidget {
     return Text(
       text,
       textAlign: textAlign,
+      maxLines: maxLines,
+      overflow: overflow,
       style: TextStyle(
         fontSize: fontSize,
+        height: height,
         color: color ?? Colors.black,
         fontWeight: fontWeight,
         fontFamily: box.read("language").toString() == "Fa"

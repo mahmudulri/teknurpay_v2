@@ -9,6 +9,7 @@ import 'controllers/accounting_currency_controller.dart';
 import 'controllers/office_list_controller.dart';
 import 'controllers/update_party_controller.dart';
 import 'models/office_list_model.dart';
+import 'package:teknurpay/widgets/submit_lock.dart';
 
 class UpdateCounterpartyScreen extends StatefulWidget {
   const UpdateCounterpartyScreen({
@@ -621,8 +622,8 @@ class _UpdateCounterpartyScreenState extends State<UpdateCounterpartyScreen> {
                     onTap: updatePartyController.isLoading.value
                         ? null
                         : validateAndUpdate,
-                    child: Opacity(
-                      opacity: updatePartyController.isLoading.value ? 0.65 : 1,
+                    child: SubmitLock(
+                      busy: updatePartyController.isLoading.value,
                       child: Container(
                         height: 55,
                         width: screenWidth,

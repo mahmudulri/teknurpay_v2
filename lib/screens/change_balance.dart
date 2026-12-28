@@ -312,6 +312,7 @@ class _ChangeBalanceState extends State<ChangeBalance> {
                       SizedBox(height: 25),
                       Obx(
                         () => DefaultButton1(
+                          isLoading: balanceController.isLoading.value,
                           height: 50,
                           width: screenWidth,
                           buttonName: balanceController.isLoading.value == false

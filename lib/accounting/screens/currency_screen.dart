@@ -866,14 +866,7 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: isLoading
-                                  ? [
-                                      AppColors.primaryColor.withValues(
-                                        alpha: 0.55,
-                                      ),
-                                      AppColors.primarycolor2.withValues(
-                                        alpha: 0.55,
-                                      ),
-                                    ]
+                                  ? [Colors.grey.shade400, Colors.grey.shade400]
                                   : const [
                                       AppColors.primaryColor,
                                       AppColors.primarycolor2,
@@ -1146,8 +1139,7 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
                           elevation: 0,
                           backgroundColor: AppColors.primaryColor,
                           foregroundColor: Colors.white,
-                          disabledBackgroundColor: AppColors.primaryColor
-                              .withValues(alpha: 0.55),
+                          disabledBackgroundColor: Colors.grey.shade400,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(13),
                           ),
@@ -1296,9 +1288,7 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
                           elevation: 0,
                           backgroundColor: const Color(0xFFD92D20),
                           foregroundColor: Colors.white,
-                          disabledBackgroundColor: const Color(
-                            0xFFD92D20,
-                          ).withValues(alpha: 0.55),
+                          disabledBackgroundColor: Colors.grey.shade400,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(13),
                           ),
