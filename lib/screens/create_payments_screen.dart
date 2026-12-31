@@ -360,6 +360,7 @@ class _CreatePaymentsScreenState extends State<CreatePaymentsScreen> {
                                           ),
                                         ),
                                         child: PaymentMethodSelectionCard(
+                                          key: ValueKey(data.id),
                                           paymentMethod: data,
                                           isSelected: isSelected,
                                           onTap: () {
@@ -1352,25 +1353,44 @@ class PaymentMethodSelectionCard extends StatelessWidget {
                         ),
                       ),
                       if (_hasValue(paymentMethod.bankName))
-                        Container(
-                          constraints: const BoxConstraints(maxWidth: 115),
-                          margin: const EdgeInsets.only(left: 6),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryColor.withOpacity(0.08),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            paymentMethod.bankName!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: AppColors.primaryColor,
-                              fontWeight: FontWeight.w500,
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            _copyValue(paymentMethod.bankName!.trim());
+                          },
+                          child: Container(
+                            constraints: const BoxConstraints(maxWidth: 135),
+                            margin: const EdgeInsets.only(left: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryColor.withOpacity(0.08),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    paymentMethod.bankName!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: AppColors.primaryColor,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
+                                Icon(
+                                  Icons.copy_rounded,
+                                  color: AppColors.primaryColor,
+                                  size: 14,
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -1379,15 +1399,35 @@ class PaymentMethodSelectionCard extends StatelessWidget {
 
                   if (_hasValue(paymentMethod.accountHolderName)) ...[
                     const SizedBox(height: 5),
-                    Text(
-                      paymentMethod.accountHolderName!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Colors.grey.shade600,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            paymentMethod.accountHolderName!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.grey.shade600,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            _copyValue(paymentMethod.accountHolderName!.trim());
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Icon(
+                              Icons.copy_rounded,
+                              color: AppColors.primaryColor,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
 
@@ -1459,17 +1499,12 @@ class PaymentMethodSelectionCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ] else if (_hasValue(paymentMethod.accountDetails)) ...[
+                  ],
+
+                  if (_hasValue(paymentMethod.accountDetails)) ...[
                     const SizedBox(height: 7),
-                    Text(
-                      paymentMethod.accountDetails!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Colors.grey.shade500,
-                        fontSize: 11,
-                        height: 1.35,
-                      ),
+                    _ExpandableDetails(
+                      text: paymentMethod.accountDetails!.trim(),
                     ),
                   ],
                 ],
@@ -1504,6 +1539,103 @@ class PaymentMethodSelectionCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The account details of a payment method: two lines at first, with a
+/// "Show more" button when the text is longer than that.
+class _ExpandableDetails extends StatefulWidget {
+  final String text;
+
+  const _ExpandableDetails({required this.text});
+
+  @override
+  State<_ExpandableDetails> createState() => _ExpandableDetailsState();
+}
+
+// Kept alive so that an expanded text stays open when it is scrolled away.
+class _ExpandableDetailsState extends State<_ExpandableDetails>
+    with AutomaticKeepAliveClientMixin {
+  static const int _collapsedLines = 2;
+
+  bool _expanded = false;
+
+  @override
+  bool get wantKeepAlive => _expanded;
+
+  void _toggle() {
+    setState(() => _expanded = !_expanded);
+    updateKeepAlive();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+
+    final languagesController = Get.find<LanguagesController>();
+    final TextStyle style = DefaultTextStyle.of(context).style.merge(
+      TextStyle(color: Colors.grey.shade600, fontSize: 12, height: 1.4),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: widget.text, style: style),
+          maxLines: _collapsedLines,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          locale: Localizations.maybeLocaleOf(context),
+        )..layout(maxWidth: constraints.maxWidth);
+        final bool isLong = painter.didExceedMaxLines;
+        painter.dispose();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AnimatedSize(
+              duration: const Duration(milliseconds: 180),
+              alignment: AlignmentDirectional.topStart,
+              child: Text(
+                widget.text,
+                maxLines: _expanded ? null : _collapsedLines,
+                overflow: _expanded ? null : TextOverflow.ellipsis,
+                style: style,
+              ),
+            ),
+            if (isLong)
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _toggle,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        languagesController.tr(
+                          _expanded ? "SHOW_LESS" : "SHOW_MORE",
+                        ),
+                        style: TextStyle(
+                          color: AppColors.primaryColor,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Icon(
+                        _expanded
+                            ? Icons.keyboard_arrow_up_rounded
+                            : Icons.keyboard_arrow_down_rounded,
+                        color: AppColors.primaryColor,
+                        size: 18,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

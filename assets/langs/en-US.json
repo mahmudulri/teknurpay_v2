@@ -481,6 +481,8 @@
     "NUMBER": "Number",
     "CHOOSE_WHERE_YOU_SENT_THE_PAYMENT": "Choose where you sent the payment",
     "NO_PAYMENT_METHOD_FOUND": "No payment method found",
+    "SHOW_MORE": "Show more",
+    "SHOW_LESS": "Show less",
     "CONTINUE": "Continue",
     "ORDER_SUBMITTED_SUCCESSFULLY": "Order submitted successfully.",
     "CHECK_ORDER_STATUS_IN_ORDERS": "You can check the current order status in the Orders section.",

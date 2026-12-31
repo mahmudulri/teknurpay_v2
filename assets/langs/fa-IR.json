@@ -481,6 +481,8 @@
     "NUMBER": "شماره",
     "CHOOSE_WHERE_YOU_SENT_THE_PAYMENT": "انتخاب کنید پرداخت را به کجا ارسال کرده‌اید",
     "NO_PAYMENT_METHOD_FOUND": "هیچ روش پرداختی یافت نشد",
+    "SHOW_MORE": "نمایش بیشتر",
+    "SHOW_LESS": "نمایش کمتر",
     "CONTINUE": "ادامه",
     "ORDER_SUBMITTED_SUCCESSFULLY": "سفارش با موفقیت ثبت شد.",
     "CHECK_ORDER_STATUS_IN_ORDERS": "می‌توانید وضعیت فعلی سفارش را در بخش سفارش‌ها مشاهده کنید.",

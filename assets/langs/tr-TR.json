@@ -481,6 +481,8 @@
     "NUMBER": "Numara",
     "CHOOSE_WHERE_YOU_SENT_THE_PAYMENT": "Ödemeyi nereye gönderdiğinizi seçin",
     "NO_PAYMENT_METHOD_FOUND": "Ödeme yöntemi bulunamadı",
+    "SHOW_MORE": "Daha fazla göster",
+    "SHOW_LESS": "Daha az göster",
     "CONTINUE": "Devam Et",
     "ORDER_SUBMITTED_SUCCESSFULLY": "Sipariş başarıyla gönderildi.",
     "CHECK_ORDER_STATUS_IN_ORDERS": "Siparişin güncel durumunu Siparişler bölümünden kontrol edebilirsiniz.",

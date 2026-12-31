@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:teknurpay/helpers/api_client.dart' as http;
 
@@ -18,16 +17,6 @@ class PaymentMethodSApi {
     final response = await http.get(url, headers: ApiHeaders.authenticated());
 
     if (response.statusCode == 200) {
-      // TEMP: prints the raw response as JSON. Remove after checking.
-      if (kDebugMode) {
-        debugPrint("PAYMENT_METHODS_JSON_START");
-        debugPrint(
-          const JsonEncoder.withIndent('  ').convert(
-            json.decode(response.body),
-          ),
-        );
-        debugPrint("PAYMENT_METHODS_JSON_END");
-      }
       final methodmodel = PaymentMethodModel.fromJson(
         json.decode(response.body),
       );

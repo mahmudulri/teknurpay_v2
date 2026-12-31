@@ -481,6 +481,8 @@
     "NUMBER": "شمېره",
     "CHOOSE_WHERE_YOU_SENT_THE_PAYMENT": "وټاکئ چې تادیه مو چېرته لېږلې ده",
     "NO_PAYMENT_METHOD_FOUND": "د تادیې هېڅ طریقه ونه موندل شوه",
+    "SHOW_MORE": "نور وښایاست",
+    "SHOW_LESS": "لږ وښایاست",
     "CONTINUE": "دوام",
     "ORDER_SUBMITTED_SUCCESSFULLY": "فرمایش په بریالیتوب سره ثبت شو.",
     "CHECK_ORDER_STATUS_IN_ORDERS": "تاسو کولی شئ د فرمایش اوسنی حالت د فرمایشونو په برخه کې وګورئ.",

@@ -481,6 +481,8 @@
     "NUMBER": "الرقم",
     "CHOOSE_WHERE_YOU_SENT_THE_PAYMENT": "اختر الجهة التي أرسلت إليها الدفع",
     "NO_PAYMENT_METHOD_FOUND": "لم يتم العثور على طريقة دفع",
+    "SHOW_MORE": "عرض المزيد",
+    "SHOW_LESS": "عرض أقل",
     "CONTINUE": "متابعة",
     "ORDER_SUBMITTED_SUCCESSFULLY": "تم إرسال الطلب بنجاح.",
     "CHECK_ORDER_STATUS_IN_ORDERS": "يمكنك متابعة الحالة الحالية للطلب في قسم الطلبات.",

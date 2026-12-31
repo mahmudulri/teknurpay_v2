@@ -481,6 +481,8 @@
     "NUMBER": "নম্বর",
     "CHOOSE_WHERE_YOU_SENT_THE_PAYMENT": "আপনি কোথায় পেমেন্ট পাঠিয়েছেন তা নির্বাচন করুন",
     "NO_PAYMENT_METHOD_FOUND": "কোনো পেমেন্ট পদ্ধতি পাওয়া যায়নি",
+    "SHOW_MORE": "আরও দেখুন",
+    "SHOW_LESS": "কম দেখুন",
     "CONTINUE": "এগিয়ে যান",
     "ORDER_SUBMITTED_SUCCESSFULLY": "অর্ডার সফলভাবে জমা হয়েছে।",
     "CHECK_ORDER_STATUS_IN_ORDERS": "অর্ডারের বর্তমান স্ট্যাটাস Orders সেকশন থেকে দেখতে পারবেন।",
