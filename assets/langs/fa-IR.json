@@ -65,6 +65,7 @@
     "PENDING": "در انتظار",
     "CONFIRMED": "تایید شده",
     "REJECTED": "رد شده",
+    "UNDER_PROCESS": "در حال پردازش",
     "DEBIT": "برداشت",
     "CREDIT": "واریز",
     "RECHARGEABLE_ACCOUNT": "حساب قابل شارژ",

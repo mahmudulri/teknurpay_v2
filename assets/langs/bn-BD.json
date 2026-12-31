@@ -65,6 +65,7 @@
     "PENDING": "অপেক্ষমাণ",
     "CONFIRMED": "নিশ্চিত",
     "REJECTED": "প্রত্যাখ্যাত",
+    "UNDER_PROCESS": "প্রক্রিয়াধীন",
     "DEBIT": "ডেবিট",
     "CREDIT": "ক্রেডিট",
     "RECHARGEABLE_ACCOUNT": "রিচার্জযোগ্য অ্যাকাউন্ট",

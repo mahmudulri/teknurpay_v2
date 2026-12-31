@@ -65,6 +65,7 @@
     "PENDING": "Pending",
     "CONFIRMED": "Confirmed",
     "REJECTED": "Rejected",
+    "UNDER_PROCESS": "Under Process",
     "DEBIT": "Debit",
     "CREDIT": "Credit",
     "RECHARGEABLE_ACCOUNT": "Rechargeable Account",

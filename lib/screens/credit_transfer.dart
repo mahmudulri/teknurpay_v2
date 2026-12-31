@@ -17,6 +17,7 @@ import '../controllers/company_controller.dart';
 import '../controllers/conversation_controller.dart';
 import '../controllers/recharge_config_controller.dart';
 import '../global_controller/afghan_recharge_controller.dart';
+import '../helpers/order_status.dart';
 import '../models/custom_history_model.dart' show Order;
 import '../widgets/button.dart';
 
@@ -834,10 +835,9 @@ class _CreditTransferState extends State<CreditTransfer> {
         children: [
           _buildOrderRow(
             "TRANSFER_STATUS",
-            languagesController.tr(switch (data.status) {
-              "0" => "PENDING",
-              "1" => "SUCCESS",
-              _ => "REJECTED",
+            languagesController.tr(switch (OrderStatus.parse(data.status)) {
+              OrderStatus.confirmed => "SUCCESS",
+              final status => status.labelKey,
             }),
           ),
           _buildOrderRow(

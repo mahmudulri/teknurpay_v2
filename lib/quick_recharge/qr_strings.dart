@@ -61,6 +61,7 @@ class QrStrings {
     'QR_NEW_RECHARGE': 'New recharge',
     'QR_SUCCESS': 'Success',
     'QR_PENDING': 'Pending',
+    'UNDER_PROCESS': 'Under Process',
     'QR_FAILED': 'Failed',
     'QR_LOGIN_REQUIRED': 'Please log in to the app first.',
     'QR_SET_PIN_FIRST':
@@ -150,6 +151,7 @@ class QrStrings {
     'none': t('QR_NO_RECHARGE_YET'),
     'success': t('QR_SUCCESS'),
     'pending': t('QR_PENDING'),
+    'processing': t('UNDER_PROCESS'),
     'failed': t('QR_FAILED'),
     'rejected': t('QR_REJECTED'),
     'r_success': t('QR_RECHARGE_SUCCESS'),

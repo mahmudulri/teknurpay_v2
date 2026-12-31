@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../helpers/order_status.dart';
 import 'qr_store.dart';
 
 /// One custom (Afghan) recharge order from the order history.
@@ -16,7 +17,7 @@ class QrOrderInfo {
   final String number;
   final double? amount;
 
-  /// Server status: "0" pending, "1" success, anything else rejected.
+  /// Server status, see [OrderStatus].
   final String status;
   final DateTime? createdAt;
 
@@ -48,11 +49,12 @@ class QrSync {
   /// Wide on purpose: some servers send local time without a zone.
   static const _window = Duration(hours: 14);
 
-  static String _status(String server) => server == '0'
-      ? QrStore.statusPending
-      : server == '1'
-      ? QrStore.statusSuccess
-      : QrStore.statusRejected;
+  static String _status(OrderStatus server) => switch (server) {
+    OrderStatus.pending => QrStore.statusPending,
+    OrderStatus.confirmed => QrStore.statusSuccess,
+    OrderStatus.rejected => QrStore.statusRejected,
+    OrderStatus.underProcess => QrStore.statusProcessing,
+  };
 
   static String _digits(String s) => s.replaceAll(RegExp(r'\D'), '');
 
@@ -78,7 +80,9 @@ class QrSync {
     Duration? bestGap;
     for (final o in orders) {
       if (_digits(o.number) != digits || o.createdAt == null) continue;
-      if (value != null && o.amount != null && (o.amount! - value).abs() > .01) {
+      if (value != null &&
+          o.amount != null &&
+          (o.amount! - value).abs() > .01) {
         continue;
       }
       final diff = o.createdAt!.difference(time);
@@ -111,10 +115,11 @@ class QrSync {
           strict: true,
         );
         if (order != null) {
-          final status = _status(order.status);
+          final server = OrderStatus.parse(order.status);
+          final status = _status(server);
           await QrStore.updateLastStatus(
             status,
-            isFinal: status != QrStore.statusPending,
+            isFinal: server.isFinal,
             orderId: order.id.isEmpty ? null : order.id,
           );
           changed = changed || status != last.status;

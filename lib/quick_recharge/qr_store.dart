@@ -74,6 +74,9 @@ class QrStore {
   static const statusPending = 'pending';
   static const statusFailed = 'failed';
 
+  /// The operator is working on the order (from history). Still open.
+  static const statusProcessing = 'processing';
+
   /// The order was created but the operator rejected it (from history).
   static const statusRejected = 'rejected';
 

@@ -16,6 +16,7 @@ import 'package:intl/intl.dart';
 import 'package:teknurpay/widgets/bottomsheet.dart';
 
 import '../helpers/capture_image_helper.dart';
+import '../helpers/order_status.dart';
 import '../helpers/share_image_helper.dart';
 import '../screens/order_details_screen.dart';
 
@@ -120,9 +121,16 @@ class _OrdersState extends State<Orders> with MainTabRefresh {
     languagesController = Get.find<LanguagesController>();
 
     orderStatus = [
-      {"title": languagesController.tr("PENDING"), "value": "order_status=0"},
-      {"title": languagesController.tr("CONFIRMED"), "value": "order_status=1"},
-      {"title": languagesController.tr("REJECTED"), "value": "order_status=2"},
+      for (final status in const [
+        OrderStatus.pending,
+        OrderStatus.underProcess,
+        OrderStatus.confirmed,
+        OrderStatus.rejected,
+      ])
+        {
+          "title": languagesController.tr(status.labelKey),
+          "value": "order_status=${status.code}",
+        },
     ];
     box.write("date", "");
     box.write("orderstatus", "");
@@ -604,13 +612,9 @@ class _OrdersState extends State<Orders> with MainTabRefresh {
                                             ),
                                             border: Border.all(
                                               width: 1,
-                                              color:
-                                                  data.status.toString() == "0"
-                                                  ? Color(0xffFFC107)
-                                                  : data.status.toString() ==
-                                                        "1"
-                                                  ? Colors.green
-                                                  : Color(0xffFF4842),
+                                              color: OrderStatus.parse(
+                                                data.status,
+                                              ).cardColor,
                                             ),
                                           ),
                                           child: Column(
@@ -620,20 +624,17 @@ class _OrdersState extends State<Orders> with MainTabRefresh {
                                                 child: Container(
                                                   decoration: BoxDecoration(
                                                     color:
-                                                        data.status
-                                                                .toString() ==
-                                                            "0"
-                                                        ? Color(
-                                                            0xffFFC107,
-                                                          ).withOpacity(0.12)
-                                                        : data.status
-                                                                  .toString() ==
-                                                              "1"
-                                                        ? Colors.green
-                                                              .withOpacity(0.12)
-                                                        : Color(
-                                                            0xffFF4842,
-                                                          ).withOpacity(0.4),
+                                                        OrderStatus.parse(
+                                                          data.status,
+                                                        ).cardColor.withOpacity(
+                                                          OrderStatus.parse(
+                                                                    data.status,
+                                                                  ) ==
+                                                                  OrderStatus
+                                                                      .rejected
+                                                              ? 0.4
+                                                              : 0.12,
+                                                        ),
                                                     borderRadius:
                                                         BorderRadius.only(
                                                           topRight:
@@ -786,26 +787,11 @@ class _OrdersState extends State<Orders> with MainTabRefresh {
                                                               Container(
                                                                 decoration: BoxDecoration(
                                                                   color:
-                                                                      data.status
-                                                                              .toString() ==
-                                                                          "0"
-                                                                      ? Colors
-                                                                            .grey
-                                                                            .withOpacity(
-                                                                              0.12,
-                                                                            )
-                                                                      : data.status.toString() ==
-                                                                            "1"
-                                                                      ? Colors
-                                                                            .green
-                                                                            .withOpacity(
-                                                                              0.12,
-                                                                            )
-                                                                      : Colors
-                                                                            .red
-                                                                            .withOpacity(
-                                                                              0.12,
-                                                                            ),
+                                                                      OrderStatus.parse(
+                                                                        data.status,
+                                                                      ).textColor.withOpacity(
+                                                                        0.12,
+                                                                      ),
                                                                   borderRadius:
                                                                       BorderRadius.circular(
                                                                         6,
@@ -820,33 +806,14 @@ class _OrdersState extends State<Orders> with MainTabRefresh {
                                                                             2,
                                                                       ),
                                                                   child: KText(
-                                                                    text:
-                                                                        data.status
-                                                                                .toString() ==
-                                                                            "0"
-                                                                        ? languagesController.tr(
-                                                                            "PENDING",
-                                                                          )
-                                                                        : data.status.toString() ==
-                                                                              "1"
-                                                                        ? languagesController.tr(
-                                                                            "CONFIRMED",
-                                                                          )
-                                                                        : languagesController.tr(
-                                                                            "REJECTED",
-                                                                          ),
-                                                                    color:
-                                                                        data.status
-                                                                                .toString() ==
-                                                                            "0"
-                                                                        ? Colors
-                                                                              .grey
-                                                                        : data.status.toString() ==
-                                                                              "1"
-                                                                        ? Colors
-                                                                              .green
-                                                                        : Colors
-                                                                              .red,
+                                                                    text: languagesController.tr(
+                                                                      OrderStatus.parse(
+                                                                        data.status,
+                                                                      ).labelKey,
+                                                                    ),
+                                                                    color: OrderStatus.parse(
+                                                                      data.status,
+                                                                    ).textColor,
                                                                     fontWeight:
                                                                         FontWeight
                                                                             .bold,
@@ -1105,13 +1072,9 @@ class _OrdersState extends State<Orders> with MainTabRefresh {
                                             ),
                                             border: Border.all(
                                               width: 1,
-                                              color:
-                                                  data.status.toString() == "0"
-                                                  ? Color(0xffFFC107)
-                                                  : data.status.toString() ==
-                                                        "1"
-                                                  ? Colors.green
-                                                  : Color(0xffFF4842),
+                                              color: OrderStatus.parse(
+                                                data.status,
+                                              ).cardColor,
                                             ),
                                           ),
                                           child: Column(
@@ -1121,20 +1084,17 @@ class _OrdersState extends State<Orders> with MainTabRefresh {
                                                 child: Container(
                                                   decoration: BoxDecoration(
                                                     color:
-                                                        data.status
-                                                                .toString() ==
-                                                            "0"
-                                                        ? Color(
-                                                            0xffFFC107,
-                                                          ).withOpacity(0.12)
-                                                        : data.status
-                                                                  .toString() ==
-                                                              "1"
-                                                        ? Colors.green
-                                                              .withOpacity(0.12)
-                                                        : Color(
-                                                            0xffFF4842,
-                                                          ).withOpacity(0.4),
+                                                        OrderStatus.parse(
+                                                          data.status,
+                                                        ).cardColor.withOpacity(
+                                                          OrderStatus.parse(
+                                                                    data.status,
+                                                                  ) ==
+                                                                  OrderStatus
+                                                                      .rejected
+                                                              ? 0.4
+                                                              : 0.12,
+                                                        ),
                                                     borderRadius:
                                                         BorderRadius.only(
                                                           topRight:
@@ -1287,26 +1247,11 @@ class _OrdersState extends State<Orders> with MainTabRefresh {
                                                               Container(
                                                                 decoration: BoxDecoration(
                                                                   color:
-                                                                      data.status
-                                                                              .toString() ==
-                                                                          "0"
-                                                                      ? Colors
-                                                                            .grey
-                                                                            .withOpacity(
-                                                                              0.12,
-                                                                            )
-                                                                      : data.status.toString() ==
-                                                                            "1"
-                                                                      ? Colors
-                                                                            .green
-                                                                            .withOpacity(
-                                                                              0.12,
-                                                                            )
-                                                                      : Colors
-                                                                            .red
-                                                                            .withOpacity(
-                                                                              0.12,
-                                                                            ),
+                                                                      OrderStatus.parse(
+                                                                        data.status,
+                                                                      ).textColor.withOpacity(
+                                                                        0.12,
+                                                                      ),
                                                                   borderRadius:
                                                                       BorderRadius.circular(
                                                                         6,
@@ -1321,33 +1266,14 @@ class _OrdersState extends State<Orders> with MainTabRefresh {
                                                                             2,
                                                                       ),
                                                                   child: KText(
-                                                                    text:
-                                                                        data.status
-                                                                                .toString() ==
-                                                                            "0"
-                                                                        ? languagesController.tr(
-                                                                            "PENDING",
-                                                                          )
-                                                                        : data.status.toString() ==
-                                                                              "1"
-                                                                        ? languagesController.tr(
-                                                                            "CONFIRMED",
-                                                                          )
-                                                                        : languagesController.tr(
-                                                                            "REJECTED",
-                                                                          ),
-                                                                    color:
-                                                                        data.status
-                                                                                .toString() ==
-                                                                            "0"
-                                                                        ? Colors
-                                                                              .grey
-                                                                        : data.status.toString() ==
-                                                                              "1"
-                                                                        ? Colors
-                                                                              .green
-                                                                        : Colors
-                                                                              .red,
+                                                                    text: languagesController.tr(
+                                                                      OrderStatus.parse(
+                                                                        data.status,
+                                                                      ).labelKey,
+                                                                    ),
+                                                                    color: OrderStatus.parse(
+                                                                      data.status,
+                                                                    ).textColor,
                                                                     fontWeight:
                                                                         FontWeight
                                                                             .bold,

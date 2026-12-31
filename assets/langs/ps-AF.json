@@ -65,6 +65,7 @@
     "PENDING": "منتظر",
     "CONFIRMED": "تایید شوی",
     "REJECTED": "رد شوی",
+    "UNDER_PROCESS": "د پروسس لاندې",
     "DEBIT": "ډیبیټ",
     "CREDIT": "کرېډیټ",
     "RECHARGEABLE_ACCOUNT": "د بیا چارج وړ حساب",

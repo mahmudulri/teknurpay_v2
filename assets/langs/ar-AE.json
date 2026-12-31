@@ -65,6 +65,7 @@
     "PENDING": "قيد الانتظار",
     "CONFIRMED": "مؤكد",
     "REJECTED": "مرفوض",
+    "UNDER_PROCESS": "قيد المعالجة",
     "DEBIT": "الخصم",
     "CREDIT": "الإيداع",
     "RECHARGEABLE_ACCOUNT": "حساب قابل للشحن",

@@ -87,6 +87,7 @@ class QuickRechargeWidgetProvider : HomeWidgetProvider() {
         val statusStyle = when (status) {
             "success" -> 0xFF16A34A.toInt() to label("success", "Success")
             "pending" -> 0xFFD97706.toInt() to label("pending", "Pending")
+            "processing" -> 0xFF2563EB.toInt() to label("processing", "Under Process")
             "failed" -> 0xFFDC2626.toInt() to label("failed", "Failed")
             "rejected" -> 0xFFDC2626.toInt() to label("rejected", "Rejected")
             else -> null
@@ -116,6 +117,7 @@ class QuickRechargeWidgetProvider : HomeWidgetProvider() {
             val (badge, symbol, title) = when (status) {
                 "success" -> Triple(R.drawable.qr_badge_success, "✓", label("r_success", "Recharge successful"))
                 "pending" -> Triple(R.drawable.qr_badge_pending, "!", label("r_pending", "Recharge is pending"))
+                "processing" -> Triple(R.drawable.qr_badge_pending, "!", label("processing", "Under Process"))
                 else -> Triple(R.drawable.qr_badge_failed, "✕", label("r_failed", "Recharge failed"))
             }
             v.setInt(R.id.qr_badge, "setBackgroundResource", badge)

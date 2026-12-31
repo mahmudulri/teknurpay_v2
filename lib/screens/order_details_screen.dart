@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import '../helpers/capture_image_helper.dart';
 
 import '../helpers/localtime_helper.dart';
+import '../helpers/order_status.dart';
 import '../helpers/share_image_helper.dart';
 
 class OrderDetailsScreen extends StatefulWidget {
@@ -185,41 +186,46 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                               MainAxisAlignment.center,
                                           children: [
                                             KText(
-                                              text:
-                                                  widget.status.toString() ==
-                                                      "0"
-                                                  ? languagesController.tr(
-                                                      "PENDING",
-                                                    )
-                                                  : widget.status.toString() ==
-                                                        "1"
-                                                  ? languagesController.tr(
-                                                      "CONFIRMED",
-                                                    )
-                                                  : languagesController.tr(
-                                                      "REJECTED",
-                                                    ),
+                                              text: languagesController.tr(
+                                                OrderStatus.parse(
+                                                  widget.status,
+                                                ).labelKey,
+                                              ),
                                               fontWeight: FontWeight.w600,
-                                              color:
-                                                  widget.status.toString() ==
-                                                      "0"
-                                                  ? Colors.black
-                                                  : widget.status.toString() ==
-                                                        "1"
-                                                  ? Colors.green
-                                                  : Colors.red,
+                                              color: switch (OrderStatus.parse(
+                                                widget.status,
+                                              )) {
+                                                OrderStatus.pending =>
+                                                  Colors.black,
+                                                final status =>
+                                                  status.textColor,
+                                              },
                                               fontSize: 16,
                                             ),
                                             const SizedBox(width: 20),
-                                            Image.asset(
-                                              widget.status.toString() == "0"
-                                                  ? "assets/icons/info-circle.png"
-                                                  : widget.status.toString() ==
-                                                        "1"
-                                                  ? "assets/icons/confirmed.png"
-                                                  : "assets/icons/close-circle.png",
-                                              height: 28,
-                                            ),
+                                            switch (OrderStatus.parse(
+                                              widget.status,
+                                            )) {
+                                              OrderStatus.pending => Image.asset(
+                                                "assets/icons/info-circle.png",
+                                                height: 28,
+                                              ),
+                                              OrderStatus.confirmed =>
+                                                Image.asset(
+                                                  "assets/icons/confirmed.png",
+                                                  height: 28,
+                                                ),
+                                              OrderStatus.rejected => Image.asset(
+                                                "assets/icons/close-circle.png",
+                                                height: 28,
+                                              ),
+                                              OrderStatus.underProcess =>
+                                                const Icon(
+                                                  Icons.hourglass_top_rounded,
+                                                  color: Colors.blue,
+                                                  size: 28,
+                                                ),
+                                            },
                                           ],
                                         ),
                                         Visibility(

@@ -86,7 +86,7 @@ class Order {
         orderType: json["order_type"] == null ? null : json["order_type"],
         transactionId:
             json["transaction_id"] == null ? null : json["transaction_id"],
-        status: json["status"] == null ? null : json["status"],
+        status: json["status"]?.toString(),
         rejectReason:
             json["reject_reason"] == null ? null : json["reject_reason"],
         createdAt: json["created_at"] == null

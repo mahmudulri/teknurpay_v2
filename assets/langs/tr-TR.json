@@ -65,6 +65,7 @@
     "PENDING": "Beklemede",
     "CONFIRMED": "Onaylandı",
     "REJECTED": "Reddedildi",
+    "UNDER_PROCESS": "İşlemde",
     "DEBIT": "Borç",
     "CREDIT": "Kredi",
     "RECHARGEABLE_ACCOUNT": "Yeniden Yüklenebilir Hesap",

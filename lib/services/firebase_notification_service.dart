@@ -331,6 +331,9 @@ class FirebaseNotificationService {
         case '2':
           return '❌ Order Rejected';
 
+        case '3':
+          return '🔄 Order Under Process';
+
         default:
           return backendTitle?.trim().isNotEmpty == true
               ? backendTitle!
